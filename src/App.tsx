@@ -187,7 +187,7 @@ export default function App() {
 
       <PdfPreviewModal
         open={previewOpen}
-        invoice={TRAINING_APPLICATION.invoice}
+        application={TRAINING_APPLICATION}
         t={t.pdfModal}
         onClose={() => setPreviewOpen(false)}
       />

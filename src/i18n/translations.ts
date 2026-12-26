@@ -177,12 +177,11 @@ export interface Translations {
   };
   pdfModal: {
     subtitle: string;
-    newTab: string;
+    print: string;
     download: string;
     closeAria: string;
     iframeTitle: (num: string) => string;
     fallbackHint: string;
-    errorBanner: string;
   };
   footer: {
     disclaimerBefore: string;
@@ -624,12 +623,12 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     },
     pdfModal: {
       subtitle: 'Учебный документ с вымышленными реквизитами — не для оплаты',
-      newTab: 'Новая вкладка',
-      download: 'Скачать',
+      print: 'Печать',
+      download: 'Скачать PDF',
       closeAria: 'Закрыть предпросмотр',
       iframeTitle: (num) => `Предпросмотр счёта ${num}`,
-      fallbackHint: 'Если браузер не показывает PDF внутри окна, нажмите «Новая вкладка» или «Скачать».',
-      errorBanner: 'Не удалось загрузить встроенный предпросмотр PDF. Используйте кнопки «Новая вкладка» или «Скачать».',
+      fallbackHint:
+        'Это встроенный предпросмотр содержимого invoice-demo.pdf (открывается без автоскачивания). Нажмите «Скачать PDF», чтобы получить исходный файл.',
     },
     footer: {
       disclaimerBefore: 'Учебные реквизиты и цены. Счёт',
@@ -1072,12 +1071,12 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     },
     pdfModal: {
       subtitle: 'Training document with fictional details — not for real payment',
-      newTab: 'New tab',
-      download: 'Download',
+      print: 'Print',
+      download: 'Download PDF',
       closeAria: 'Close preview',
       iframeTitle: (num) => `Invoice preview ${num}`,
-      fallbackHint: 'If the browser does not render PDF inline, click “New tab” or “Download”.',
-      errorBanner: 'Could not load the embedded PDF preview. Use “New tab” or “Download” instead.',
+      fallbackHint:
+        'Built-in preview of invoice-demo.pdf contents (opens inline without triggering an auto-download). Click “Download PDF” to save the original PDF file.',
     },
     footer: {
       disclaimerBefore: 'Fictional training details and prices. Invoice',
