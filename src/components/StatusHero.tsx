@@ -1,13 +1,12 @@
 import { ArrowRight, Check, RotateCcw } from 'lucide-react';
 import { PROCESSING_STEPS } from '../data/scenarios';
 import type { Translations } from '../i18n/translations';
-import type { InvoiceInfo, ScenarioConfig } from '../types/application';
+import type { ApplicationData, ScenarioConfig } from '../types/application';
 import { PaymentCard } from './PaymentCard';
 
 interface StatusHeroProps {
-  orderNumber: string;
+  application: ApplicationData;
   scenario: ScenarioConfig;
-  invoice: InvoiceInfo;
   assessedTotalFormatted: string;
   pendingCount: number;
   t: Translations;
@@ -19,9 +18,8 @@ interface StatusHeroProps {
 }
 
 export function StatusHero({
-  orderNumber,
+  application,
   scenario,
-  invoice,
   assessedTotalFormatted,
   pendingCount,
   t,
@@ -31,6 +29,7 @@ export function StatusHero({
   approvalNotice,
   undoneNotice,
 }: StatusHeroProps) {
+  const orderNumber = application.number;
   const scenarioText = t.scenarios[scenario.id];
   const currentStepIndex = PROCESSING_STEPS.findIndex((s) => s.id === scenario.id);
 
@@ -273,8 +272,8 @@ export function StatusHero({
         {/* Right: Payment Status (Track B) */}
         <div className="lg:col-span-4">
           <PaymentCard
+            application={application}
             paymentStatus={scenario.paymentStatus}
-            invoice={invoice}
             invoiceAvailable={scenario.invoiceAvailable}
             invoiceLabel={scenarioText.invoiceLabel}
             invoiceSubnote={scenarioText.invoiceSubnote}

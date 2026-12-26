@@ -1,10 +1,12 @@
-import { Download, Eye } from 'lucide-react';
+import { useState } from 'react';
+import { Download, Eye, FileText } from 'lucide-react';
 import type { Translations } from '../i18n/translations';
-import type { InvoiceInfo, PaymentStatus } from '../types/application';
+import type { ApplicationData, PaymentStatus } from '../types/application';
+import { downloadEnglishInvoicePdf } from '../utils/englishInvoicePdf';
 
 interface PaymentCardProps {
+  application: ApplicationData;
   paymentStatus: PaymentStatus;
-  invoice: InvoiceInfo;
   invoiceAvailable: boolean;
   invoiceLabel: string;
   invoiceSubnote: string;
@@ -15,8 +17,8 @@ interface PaymentCardProps {
 }
 
 export function PaymentCard({
+  application,
   paymentStatus,
-  invoice,
   invoiceAvailable,
   invoiceLabel,
   invoiceSubnote,
@@ -25,7 +27,23 @@ export function PaymentCard({
   t,
   onOpenPreview,
 }: PaymentCardProps) {
+  const [generatingEn, setGeneratingEn] = useState(false);
+  const [enError, setEnError] = useState(false);
+
+  const invoice = application.invoice;
   const meta = t.payment[paymentStatus];
+
+  const handleGenerateEn = async () => {
+    setGeneratingEn(true);
+    setEnError(false);
+    try {
+      await downloadEnglishInvoicePdf(application);
+    } catch {
+      setEnError(true);
+    } finally {
+      setGeneratingEn(false);
+    }
+  };
 
   const stateClass = {
     neutral: 'border-line bg-surface text-ink-secondary',
@@ -81,7 +99,7 @@ export function PaymentCard({
         </div>
       </div>
 
-      <div className="no-print mt-5 space-y-2.5 border-t border-line-subtle pt-4">
+      <div className="no-print mt-5 space-y-2 border-t border-line-subtle pt-4">
         {invoiceAvailable ? (
           <>
             <a
@@ -100,6 +118,22 @@ export function PaymentCard({
               <Eye className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
               <span>{t.paymentCard.openPreview}</span>
             </button>
+            <button
+              type="button"
+              disabled={generatingEn}
+              onClick={handleGenerateEn}
+              className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 border border-line bg-surface px-3 py-2 text-sm font-medium text-ink-secondary transition hover:border-ink hover:text-ink disabled:cursor-wait disabled:opacity-70"
+            >
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {generatingEn ? t.paymentCard.generatingEnPdf : t.paymentCard.downloadEnPdf}
+              </span>
+            </button>
+            {enError && (
+              <p role="alert" className="text-xs font-medium text-action">
+                {t.paymentCard.enPdfError}
+              </p>
+            )}
           </>
         ) : (
           <div className="flex min-h-[44px] items-center justify-center border border-dashed border-line-strong bg-surface px-3 py-2 text-center font-mono text-xs text-ink-muted">

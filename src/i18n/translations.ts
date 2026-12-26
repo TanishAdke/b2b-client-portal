@@ -40,6 +40,9 @@ export interface Translations {
     totalLabel: string;
     preliminaryNote: (pending: number) => string;
     openPreview: string;
+    downloadEnPdf: string;
+    generatingEnPdf: string;
+    enPdfError: string;
     trainingNote: string;
   };
   scenarios: Record<
@@ -179,9 +182,16 @@ export interface Translations {
     subtitle: string;
     print: string;
     download: string;
+    downloadEn: string;
+    generatingEn: string;
+    enError: string;
+    langRu: string;
+    langEn: string;
+    langGroupAria: string;
     closeAria: string;
     iframeTitle: (num: string) => string;
     fallbackHint: string;
+    enFallbackHint: string;
   };
   footer: {
     disclaimerBefore: string;
@@ -279,6 +289,9 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       preliminaryNote: (pending) =>
         `Предварительно — не включена ${pending === 1 ? '1 позиция' : `${pending} поз.`}`,
       openPreview: 'Открыть предпросмотр',
+      downloadEnPdf: 'Создать PDF на английском',
+      generatingEnPdf: 'Формируем EN PDF…',
+      enPdfError: 'Не удалось сформировать PDF — попробуйте ещё раз.',
       trainingNote: 'Не для реальной оплаты.',
     },
     scenarios: {
@@ -625,10 +638,18 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       subtitle: 'Учебный документ с вымышленными реквизитами — не для оплаты',
       print: 'Печать',
       download: 'Скачать PDF',
+      downloadEn: 'Скачать EN PDF',
+      generatingEn: 'Формируем PDF…',
+      enError: 'Не удалось создать английский PDF. Попробуйте снова или используйте печать.',
+      langRu: 'RU (оригинал)',
+      langEn: 'EN (перевод)',
+      langGroupAria: 'Язык счёта',
       closeAria: 'Закрыть предпросмотр',
       iframeTitle: (num) => `Предпросмотр счёта ${num}`,
       fallbackHint:
-        'Это встроенный предпросмотр содержимого invoice-demo.pdf (открывается без автоскачивания). Нажмите «Скачать PDF», чтобы получить исходный файл.',
+        'Это встроенный предпросмотр содержимого invoice-demo.pdf (без автоскачивания). Нажмите «Скачать PDF», чтобы получить исходный файл.',
+      enFallbackHint:
+        'Английская версия сохраняет исходные русские наименования под каждой строкой для связи с order.json. Нажмите «Скачать EN PDF», чтобы сохранить invoice-demo-en.pdf.',
     },
     footer: {
       disclaimerBefore: 'Учебные реквизиты и цены. Счёт',
@@ -724,7 +745,10 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       totalLabel: 'Invoice amount',
       preliminaryNote: (pending) =>
         `Preliminary — excludes ${pending === 1 ? '1 pending item' : `${pending} pending items`}`,
-      openPreview: 'Open PDF preview',
+      openPreview: 'Open preview',
+      downloadEnPdf: 'Create English PDF invoice',
+      generatingEnPdf: 'Generating EN PDF…',
+      enPdfError: 'Could not generate PDF — please try again.',
       trainingNote: 'Not for real payment.',
     },
     scenarios: {
@@ -1072,11 +1096,19 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     pdfModal: {
       subtitle: 'Training document with fictional details — not for real payment',
       print: 'Print',
-      download: 'Download PDF',
+      download: 'Download RU PDF',
+      downloadEn: 'Download EN PDF',
+      generatingEn: 'Generating PDF…',
+      enError: 'Could not generate the English PDF. Try again or use Print.',
+      langRu: 'RU (original)',
+      langEn: 'EN (translated)',
+      langGroupAria: 'Invoice language',
       closeAria: 'Close preview',
       iframeTitle: (num) => `Invoice preview ${num}`,
       fallbackHint:
-        'Built-in preview of invoice-demo.pdf contents (opens inline without triggering an auto-download). Click “Download PDF” to save the original PDF file.',
+        'Built-in preview of invoice-demo.pdf contents (no auto-download). Click “Download RU PDF” to save the original Russian file.',
+      enFallbackHint:
+        'English invoice keeps the original Russian names underneath each line to stay linked with order.json. Click “Download EN PDF” to save invoice-demo-en.pdf.',
     },
     footer: {
       disclaimerBefore: 'Fictional training details and prices. Invoice',

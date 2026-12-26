@@ -132,9 +132,8 @@ export default function App() {
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-6 sm:space-y-6 sm:px-6 sm:py-8">
         <StatusHero
-          orderNumber={TRAINING_APPLICATION.number}
+          application={TRAINING_APPLICATION}
           scenario={scenario}
-          invoice={TRAINING_APPLICATION.invoice}
           assessedTotalFormatted={assessedTotalFormatted}
           pendingCount={counts.pending}
           t={t}
@@ -187,6 +186,7 @@ export default function App() {
 
       <PdfPreviewModal
         open={previewOpen}
+        locale={locale}
         application={TRAINING_APPLICATION}
         t={t.pdfModal}
         onClose={() => setPreviewOpen(false)}
