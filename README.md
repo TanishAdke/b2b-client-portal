@@ -44,37 +44,26 @@ npm run preview
 
 ## Воспроизводимые шаги публикации
 
-Проект полностью статический (не требует серверной среды выполнения и переменных окружения) и содержит готовый `vercel.json`, чтобы `/materials/invoice-demo.pdf` отдавался напрямую, а остальные пути корректно вели на `index.html`.
+Проект полностью статический (не требует серверной среды выполнения и переменных окружения). Публикация выполняется автоматически через **GitHub Pages**; альтернативно подходит любой статический хостинг (например, Cloudflare Pages).
 
-### Вариант 1 — Vercel (рекомендуется)
-
-1. Загрузите репозиторий на GitHub (публичный доступ для проверяющего).
-2. Войдите на [vercel.com](https://vercel.com) → **Add New → Project** → выберите репозиторий.
-3. Оставьте автоопределённые настройки Vite:
-   - **Framework Preset:** `Vite`
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-   - **Environment Variables:** не требуются
-4. Нажмите **Deploy**. После сборки приложение откроется по прямой HTTPS-ссылке без входа в аккаунт.
-5. Проверьте на опубликованном URL:
-   - открывается в режиме инкогнито без авторизации;
-   - кнопка **«Скачать счёт»** скачивает исходный файл `invoice-demo.pdf`;
-   - кнопка **«Создать PDF на английском»** формирует и скачивает `invoice-demo-en.pdf`;
-   - работают переключения `?scenario=...` и `?lang=en`.
-
-### Вариант 2 — Cloudflare Pages
-
-1. В Cloudflare Dashboard перейдите в **Workers & Pages → Create → Pages → Connect to Git**.
-2. Укажите Build Command `npm run build` и Build output directory `dist`.
-3. Сохраните и запустите деплой. Файл `public/materials/invoice-demo.pdf` автоматически копируется в `dist/materials/invoice-demo.pdf`.
-
-### Вариант 3 — GitHub Pages (активная публикация)
+### Вариант 1 — GitHub Pages (активная публикация)
 
 В репозитории настроен workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): при каждом push в ветку `main` запускаются тесты (`npm test`), выполняется сборка с `GITHUB_PAGES=true` (`base: '/b2b-client-portal/'`) и публикуется папка `dist/`.
 
 1. В настройках репозитория **Settings → Pages → Build and deployment** выберите **Source: GitHub Actions**.
 2. Сделайте push в `main` (или запустите workflow вручную через **Actions → Deploy to GitHub Pages → Run workflow**).
 3. Сайт доступен без авторизации по адресу `https://tanishadke.github.io/b2b-client-portal/`.
+4. Проверьте в режиме инкогнито:
+   - страница открывается без входа в аккаунт;
+   - кнопка **«Скачать счёт»** скачивает исходный файл `invoice-demo.pdf`;
+   - кнопка **«Создать PDF на английском»** формирует и скачивает `invoice-demo-en.pdf`;
+   - работают переключения `?scenario=...` и `?lang=en`.
+
+### Вариант 2 — Cloudflare Pages (альтернатива)
+
+1. В Cloudflare Dashboard перейдите в **Workers & Pages → Create → Pages → Connect to Git**.
+2. Укажите Build Command `npm run build` и Build output directory `dist`.
+3. Сохраните и запустите деплой. Файл `public/materials/invoice-demo.pdf` автоматически копируется в `dist/materials/invoice-demo.pdf`.
 
 ## Выбранный стек и обоснование
 
@@ -196,7 +185,7 @@ flowchart LR
 │   ├── App.tsx
 │   ├── index.css                 # Tailwind v4 токены, WCAG-контраст, modal scroll-containment
 │   └── main.tsx
-└── vercel.json                   # Корректная раздача /materials/*.pdf и SPA fallback
+└── .github/workflows/deploy.yml  # Автопубликация на GitHub Pages
 ```
 
 ## Предлагаемая архитектура backend и roadmap Tier 3 *(опционально для production)*
