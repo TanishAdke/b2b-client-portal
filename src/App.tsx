@@ -9,7 +9,6 @@ import { PdfPreviewModal } from './components/PdfPreviewModal';
 import { PositionsList } from './components/PositionsList';
 import { ScenarioSwitcher } from './components/ScenarioSwitcher';
 import { StatusHero } from './components/StatusHero';
-import { SummaryKpis } from './components/SummaryKpis';
 import { TRAINING_APPLICATION } from './data/application';
 import { parseScenarioFromUrl, SCENARIOS } from './data/scenarios';
 import {
@@ -137,29 +136,22 @@ export default function App() {
 
       <ScenarioSwitcher activeScenario={scenarioId} t={t} onChange={handleScenarioChange} />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-6 sm:space-y-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-6 sm:px-6 sm:py-7">
         <StatusHero
           application={TRAINING_APPLICATION}
           scenario={scenario}
           assessedTotalFormatted={assessedTotalFormatted}
+          matchedCount={counts.matched}
+          totalCount={counts.total}
           pendingCount={counts.pending}
+          shippingSummary={shippingSummary}
+          locale={locale}
           t={t}
           onRequestApprove={() => setApproveDialogOpen(true)}
           onUndoApproval={handleUndoApproval}
           onOpenPreview={() => openPreviewWithLang(locale)}
           approvalNotice={approvalNotice}
           undoneNotice={undoneNotice}
-        />
-
-        <SummaryKpis
-          totalCount={counts.total}
-          matchedCount={counts.matched}
-          pendingCount={counts.pending}
-          assessedTotalFormatted={assessedTotalFormatted}
-          shippingSummary={shippingSummary}
-          hasDemoItems={counts.hasDemoItems}
-          locale={locale}
-          t={t.kpis}
         />
 
         <ApplicationDetails
@@ -189,7 +181,8 @@ export default function App() {
 
         <ActivityTimeline
           heading={t.timeline.heading}
-          subLabel={t.timeline.subLabel}
+          showAllLabel={t.timeline.showAll}
+          hideAllLabel={t.timeline.hideAll}
           events={t.timeline.events[scenarioId]}
         />
       </main>

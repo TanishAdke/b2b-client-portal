@@ -1,6 +1,6 @@
 import { ArrowRight, Check, RotateCcw } from 'lucide-react';
 import { PROCESSING_STEPS } from '../data/scenarios';
-import type { Translations } from '../i18n/translations';
+import { localizePositionsWord, type Locale, type Translations } from '../i18n/translations';
 import type { ApplicationData, ScenarioConfig } from '../types/application';
 import { PaymentCard } from './PaymentCard';
 
@@ -8,7 +8,11 @@ interface StatusHeroProps {
   application: ApplicationData;
   scenario: ScenarioConfig;
   assessedTotalFormatted: string;
+  matchedCount: number;
+  totalCount: number;
   pendingCount: number;
+  shippingSummary: string;
+  locale: Locale;
   t: Translations;
   onRequestApprove: () => void;
   onUndoApproval: () => void;
@@ -21,7 +25,11 @@ export function StatusHero({
   application,
   scenario,
   assessedTotalFormatted,
+  matchedCount,
+  totalCount,
   pendingCount,
+  shippingSummary,
+  locale,
   t,
   onRequestApprove,
   onUndoApproval,
@@ -29,16 +37,9 @@ export function StatusHero({
   approvalNotice,
   undoneNotice,
 }: StatusHeroProps) {
-  const orderNumber = application.number;
   const scenarioText = t.scenarios[scenario.id];
   const currentStepIndex = PROCESSING_STEPS.findIndex((s) => s.id === scenario.id);
-
-  const badgeTone = (() => {
-    if (scenario.id === 'shipped') return 'border-accent-border bg-accent-soft text-accent';
-    if (scenario.actionRequired) return 'border-action-border bg-action-soft text-action';
-    if (scenario.id === 'matching') return 'border-pending-border bg-pending-soft text-pending';
-    return 'border-line bg-surface-subtle text-ink-secondary';
-  })();
+  const progressPct = totalCount > 0 ? Math.round((matchedCount / totalCount) * 100) : 0;
 
   return (
     <section
@@ -49,35 +50,63 @@ export function StatusHero({
     >
       <div className="grid lg:grid-cols-12">
         {/* Left: Application Processing (Track A) */}
-        <div className="p-5 sm:p-7 lg:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="font-mono text-sm font-medium tracking-wide text-ink-muted uppercase">
-                {t.hero.orderLabel} {t.header.orderPrefix}
-                {orderNumber}
-              </span>
-              <span
-                className={`inline-flex items-center border px-2.5 py-0.5 font-mono text-xs font-medium ${badgeTone}`}
-              >
-                {scenarioText.badgeText}
-              </span>
-            </div>
+        <div className="p-6 sm:p-7 lg:col-span-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
+              {t.hero.orderLabel} {t.header.orderPrefix}
+              {application.number}
+            </span>
             <span className="font-mono text-xs text-ink-muted">
               {t.hero.updatedLabel} {scenarioText.updatedAt}
             </span>
           </div>
 
-          <h1 className="mt-4 max-w-2xl text-2xl leading-tight font-semibold tracking-tight text-ink sm:text-[30px]">
+          <h1 className="mt-3 max-w-2xl text-2xl leading-tight font-semibold tracking-tight text-ink sm:text-[30px]">
             {scenarioText.headline}
           </h1>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-secondary">
-            {scenarioText.summary}
-          </p>
+
+          {/* Compact consolidated progress metrics (replaces separate KPI box band) */}
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs text-ink-secondary">
+            <span>
+              <strong className="font-semibold text-ink">
+                {matchedCount} / {totalCount}
+              </strong>{' '}
+              {t.kpis.matchedHeading.toLowerCase()}
+            </span>
+            <span className="text-line-strong" aria-hidden="true">
+              ·
+            </span>
+            <span className={pendingCount > 0 ? 'font-semibold text-pending' : ''}>
+              {pendingCount} {localizePositionsWord(pendingCount, locale)}{' '}
+              {pendingCount > 0 ? t.kpis.pendingHint : t.kpis.pendingDone}
+            </span>
+            <span className="text-line-strong" aria-hidden="true">
+              ·
+            </span>
+            <span>
+              {t.kpis.shippingHeading}: <strong className="font-medium text-ink">{shippingSummary}</strong>
+            </span>
+          </div>
+
+          {/* Subtle progress hairline */}
+          <div
+            className="mt-3 h-1 w-full max-w-md bg-surface-muted"
+            role="progressbar"
+            aria-valuenow={progressPct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={t.kpis.progressLabel}
+          >
+            <div
+              className="h-full bg-accent transition-all duration-300"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
 
           {approvalNotice && (
             <div
               role="status"
-              className="mt-4 flex flex-col gap-3 border-l-[3px] border-accent bg-accent-soft px-4 py-3 text-sm leading-relaxed text-accent sm:flex-row sm:items-center sm:justify-between"
+              className="mt-5 flex flex-col gap-3 border-l-[3px] border-accent bg-accent-soft px-4 py-3 text-sm text-accent sm:flex-row sm:items-center sm:justify-between"
             >
               <span className="font-medium">{t.hero.approvalBanner}</span>
               <button
@@ -94,148 +123,110 @@ export function StatusHero({
           {undoneNotice && (
             <p
               role="status"
-              className="mt-4 border-l-[3px] border-ink-muted bg-surface-subtle px-4 py-3 text-sm text-ink-secondary"
+              className="mt-5 border-l-[3px] border-ink-muted bg-surface-subtle px-4 py-3 text-sm text-ink-secondary"
             >
               {t.hero.undoneBanner}
             </p>
           )}
 
-          {/* Desktop 5-step horizontal ledger track */}
-          <div className="mt-7 hidden sm:block">
-            <p className="mb-3 font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
-              {t.stepState.trackHeading}
-            </p>
-            <ol className="grid grid-cols-5 border-t border-line">
-              {PROCESSING_STEPS.map((step, index) => {
-                const isCompleted =
-                  index < currentStepIndex ||
-                  (scenario.id === 'shipped' && index === currentStepIndex);
-                const isCurrent = index === currentStepIndex && scenario.id !== 'shipped';
+          {/* Desktop 5-step horizontal track */}
+          <ol className="mt-7 hidden grid-cols-5 border-t border-line sm:grid">
+            {PROCESSING_STEPS.map((step, index) => {
+              const isCompleted =
+                index < currentStepIndex ||
+                (scenario.id === 'shipped' && index === currentStepIndex);
+              const isCurrent = index === currentStepIndex && scenario.id !== 'shipped';
 
-                return (
-                  <li
-                    key={step.id}
-                    aria-current={index === currentStepIndex ? 'step' : undefined}
-                    className={[
-                      'relative -mt-px border-t-2 pt-3 pr-2',
-                      isCompleted
-                        ? 'border-accent'
-                        : isCurrent
-                          ? 'border-ink'
-                          : 'border-transparent',
-                    ].join(' ')}
-                  >
-                    <div className="flex items-center gap-1.5 font-mono text-xs">
-                      {isCompleted ? (
-                        <Check className="h-3.5 w-3.5 stroke-[2.5] text-accent" aria-hidden="true" />
-                      ) : (
-                        <span className={isCurrent ? 'font-semibold text-ink' : 'text-ink-muted'}>
-                          0{index + 1}
-                        </span>
-                      )}
-                      <span
-                        className={`text-xs uppercase tracking-wide ${
-                          isCompleted
-                            ? 'text-accent'
-                            : isCurrent
-                              ? 'font-semibold text-ink'
-                              : 'text-ink-muted'
-                        }`}
-                      >
-                        {isCompleted
-                          ? t.stepState.done
-                          : isCurrent
-                            ? t.stepState.current
-                            : t.stepState.next}
-                      </span>
-                    </div>
-                    <p
-                      className={`mt-1 text-sm leading-snug ${
-                        isCurrent || isCompleted ? 'font-semibold text-ink' : 'text-ink-muted'
-                      }`}
+              return (
+                <li
+                  key={step.id}
+                  aria-current={index === currentStepIndex ? 'step' : undefined}
+                  className={[
+                    '-mt-px border-t-2 pt-3 pr-2',
+                    isCompleted
+                      ? 'border-accent'
+                      : isCurrent
+                        ? 'border-ink'
+                        : 'border-transparent',
+                  ].join(' ')}
+                >
+                  <div className="flex items-center gap-1.5 text-sm">
+                    {isCompleted && (
+                      <Check className="h-3.5 w-3.5 shrink-0 stroke-[2.5] text-accent" aria-hidden="true" />
+                    )}
+                    <span
+                      className={
+                        isCurrent
+                          ? 'font-semibold text-ink'
+                          : isCompleted
+                            ? 'font-medium text-accent'
+                            : 'text-ink-muted'
+                      }
                     >
                       {t.steps[step.id].shortLabel}
-                    </p>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
 
           {/* Mobile compact vertical list */}
-          <div className="mt-6 sm:hidden">
-            <p className="mb-2 font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
-              {t.stepState.trackHeading}
-            </p>
-            <ol className="divide-y divide-line-subtle border-y border-line">
-              {PROCESSING_STEPS.map((step, index) => {
-                const isCompleted =
-                  index < currentStepIndex ||
-                  (scenario.id === 'shipped' && index === currentStepIndex);
-                const isCurrent = index === currentStepIndex && scenario.id !== 'shipped';
+          <ol className="mt-6 divide-y divide-line-subtle border-y border-line sm:hidden">
+            {PROCESSING_STEPS.map((step, index) => {
+              const isCompleted =
+                index < currentStepIndex ||
+                (scenario.id === 'shipped' && index === currentStepIndex);
+              const isCurrent = index === currentStepIndex && scenario.id !== 'shipped';
 
-                return (
-                  <li
-                    key={step.id}
-                    aria-current={index === currentStepIndex ? 'step' : undefined}
-                    className="flex items-center justify-between gap-3 py-3"
+              return (
+                <li
+                  key={step.id}
+                  aria-current={index === currentStepIndex ? 'step' : undefined}
+                  className="flex items-center justify-between gap-3 py-2.5"
+                >
+                  <span
+                    className={`text-base ${
+                      isCurrent
+                        ? 'font-semibold text-ink'
+                        : isCompleted
+                          ? 'text-ink'
+                          : 'text-ink-muted'
+                    }`}
                   >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className={`font-mono text-xs ${
-                          isCompleted
-                            ? 'font-semibold text-accent'
-                            : isCurrent
-                              ? 'font-semibold text-ink'
-                              : 'text-ink-muted'
-                        }`}
-                      >
-                        0{index + 1}
-                      </span>
-                      <span
-                        className={`truncate text-base ${
-                          isCurrent
-                            ? 'font-semibold text-ink'
-                            : isCompleted
-                              ? 'text-ink'
-                              : 'text-ink-muted'
-                        }`}
-                      >
-                        {t.steps[step.id].shortLabel}
-                      </span>
-                    </div>
-                    <span
-                      className={`shrink-0 font-mono text-xs uppercase tracking-wide ${
-                        isCompleted
-                          ? 'text-accent'
-                          : isCurrent
-                            ? 'font-semibold text-ink'
-                            : 'text-ink-muted'
-                      }`}
-                    >
-                      {isCompleted
-                        ? t.stepState.done
+                    {t.steps[step.id].shortLabel}
+                  </span>
+                  <span
+                    className={`font-mono text-xs uppercase ${
+                      isCompleted
+                        ? 'text-accent'
                         : isCurrent
-                          ? t.stepState.current
-                          : t.stepState.next}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
+                          ? 'font-semibold text-ink'
+                          : 'text-ink-muted'
+                    }`}
+                  >
+                    {isCompleted
+                      ? t.stepState.done
+                      : isCurrent
+                        ? t.stepState.current
+                        : t.stepState.next}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
 
           {/* Next Step / Action Required */}
           <div
             className={[
-              'mt-6 border-l-[3px] p-4 sm:p-5',
+              'mt-6 border-l-[3px] p-4',
               scenario.actionRequired
                 ? 'border-action bg-action-soft'
                 : 'border-line-strong bg-surface-subtle',
             ].join(' ')}
           >
             {scenario.actionRequired ? (
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="max-w-lg">
                   <p className="font-mono text-xs font-semibold tracking-wider text-action uppercase">
                     {t.hero.actionHeading}
@@ -243,7 +234,7 @@ export function StatusHero({
                   <p className="mt-1 text-base font-semibold text-ink">
                     {scenarioText.actionTitle}
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
+                  <p className="mt-0.5 text-sm leading-relaxed text-ink-secondary">
                     {scenarioText.actionDescription}
                   </p>
                 </div>
@@ -259,12 +250,10 @@ export function StatusHero({
                 )}
               </div>
             ) : (
-              <div>
-                <p className="font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
-                  {t.hero.nextHeading}
-                </p>
-                <p className="mt-1 text-base leading-relaxed text-ink">{scenarioText.nextStep}</p>
-              </div>
+              <p className="text-base leading-relaxed text-ink-secondary">
+                <strong className="font-medium text-ink">{t.hero.nextHeading}:</strong>{' '}
+                {scenarioText.nextStep}
+              </p>
             )}
           </div>
         </div>
@@ -276,7 +265,6 @@ export function StatusHero({
             paymentStatus={scenario.paymentStatus}
             invoiceAvailable={scenario.invoiceAvailable}
             invoiceLabel={scenarioText.invoiceLabel}
-            invoiceSubnote={scenarioText.invoiceSubnote}
             assessedTotalFormatted={assessedTotalFormatted}
             pendingCount={pendingCount}
             t={t}

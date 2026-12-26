@@ -147,6 +147,7 @@ export interface Translations {
     sortPriceDesc: string;
     sortQtyDesc: string;
     sortEtaAsc: string;
+    toolsToggle: string;
     exportCsv: string;
     copySummary: string;
     copiedSummary: string;
@@ -199,6 +200,8 @@ export interface Translations {
   timeline: {
     heading: string;
     subLabel: string;
+    showAll: (count: number) => string;
+    hideAll: string;
     events: Record<
       ProcessingStatus,
       Array<{ id: string; timestamp: string; title: string; description: string; kind: 'done' | 'active' | 'warning' | 'payment' | 'upcoming' }>
@@ -502,6 +505,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       sortPriceDesc: 'Цена: по убыванию',
       sortQtyDesc: 'Кол-во: по убыванию',
       sortEtaAsc: 'Срок отгрузки: быстрее',
+      toolsToggle: 'Инструменты',
       exportCsv: 'Экспорт CSV',
       copySummary: 'Копировать сводку',
       copiedSummary: 'Сводка скопирована',
@@ -561,6 +565,8 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     timeline: {
       heading: 'Журнал обработки заявки',
       subLabel: 'хронология',
+      showAll: (count) => `Вся история (${count})`,
+      hideAll: 'Свернуть',
       events: {
         received: [
           {
@@ -1008,6 +1014,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       sortPriceDesc: 'Unit price: high to low',
       sortQtyDesc: 'Qty: high to low',
       sortEtaAsc: 'Dispatch: earliest first',
+      toolsToggle: 'Tools',
       exportCsv: 'Export CSV',
       copySummary: 'Copy summary',
       copiedSummary: 'Summary copied',
@@ -1067,6 +1074,8 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     timeline: {
       heading: 'Processing log',
       subLabel: 'timeline',
+      showAll: (count) => `Show history (${count})`,
+      hideAll: 'Collapse',
       events: {
         received: [
           {

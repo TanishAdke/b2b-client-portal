@@ -1,18 +1,17 @@
 import { useMemo, useState } from 'react';
-import { Check, ClipboardCopy, Download, FileSpreadsheet, Search, X } from 'lucide-react';
 import {
-  localizePositionsWord,
-  localizeShippingEta,
-  type Locale,
-  type Translations,
-} from '../i18n/translations';
+  Check,
+  ChevronDown,
+  ClipboardCopy,
+  Download,
+  FileSpreadsheet,
+  Search,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
+import { localizePositionsWord, type Locale, type Translations } from '../i18n/translations';
 import type { ApplicationData, OrderItem } from '../types/application';
-import {
-  classifyMatchRelation,
-  formatRubFromKopecks,
-  getItemCounts,
-  getShippingGroups,
-} from '../utils/calculations';
+import { classifyMatchRelation, formatRubFromKopecks, getItemCounts } from '../utils/calculations';
 import {
   buildPlainTextSummary,
   downloadPositionsCsv,
@@ -46,12 +45,12 @@ export function PositionsList({
   const [query, setQuery] = useState('');
   const [sortMode, setSortMode] = useState<SortMode>('default');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
   const [partialOnly, setPartialOnly] = useState(false);
 
   const invoice = application.invoice;
   const counts = useMemo(() => getItemCounts(items), [items]);
-  const shippingGroups = useMemo(() => getShippingGroups(items), [items]);
   const analogCount = useMemo(
     () => items.filter((i) => classifyMatchRelation(i).relation === 'analog').length,
     [items]
@@ -98,187 +97,201 @@ export function PositionsList({
     { id: 'analogs', label: t.filterAnalogs, count: analogCount },
   ];
 
+  const hasCustomTools = sortMode !== 'default' || viewMode !== 'list';
   const pendingRealItems = items.filter((i) => i.status === 'pending' && !i.isDemoPlaceholder);
   const pendingNames = pendingRealItems.map((i) => `№${i.id} «${i.clientName}»`);
   const showPartialToggle = pendingRealItems.length === 1 && counts.matched > 0;
 
   return (
     <section aria-labelledby="positions-heading" className="border border-line bg-surface">
-      {/* Header + Toolbar */}
-      <div className="border-b border-line p-5 sm:p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-2xl">
+      {/* Calm Header: Title + Search + single Tools toggle */}
+      <div className="border-b border-line px-5 pt-5 sm:px-6 sm:pt-6">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
             <h2 id="positions-heading" className="text-xl font-semibold tracking-tight text-ink">
               {t.heading}
             </h2>
-            <p className="mt-1 text-base text-ink-secondary">{t.subtitle}</p>
             {t.originalDataNote && (
-              <p className="mt-1 font-mono text-xs text-ink-muted">{t.originalDataNote}</p>
+              <p className="mt-0.5 font-mono text-xs text-ink-muted">{t.originalDataNote}</p>
             )}
           </div>
 
-          {/* Export / Copy utility actions */}
-          <div className="no-print flex shrink-0 flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={handleCopySummary}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 border border-line-strong bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-ink"
-            >
-              {copyState === 'copied' ? (
-                <>
-                  <Check className="h-4 w-4 text-accent" aria-hidden="true" />
-                  <span className="text-accent">{t.copiedSummary}</span>
-                </>
-              ) : (
-                <>
-                  <ClipboardCopy className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
-                  <span>{t.copySummary}</span>
-                </>
+          <div className="no-print flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 md:w-64 md:flex-initial">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t.searchPlaceholder}
+                aria-label={t.searchAria}
+                className="min-h-[44px] w-full border border-line bg-surface-subtle py-2 pr-11 pl-9 text-sm text-ink placeholder:text-ink-muted focus:border-ink focus:bg-surface"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label={t.clearSearch}
+                  className="absolute top-1/2 right-0 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 cursor-pointer items-center justify-center text-ink-muted hover:text-ink"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
               )}
-            </button>
+            </div>
 
             <button
               type="button"
-              onClick={() => downloadPositionsCsv(items, application.number, locale)}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 border border-line-strong bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-ink"
+              onClick={() => setToolsOpen((prev) => !prev)}
+              aria-expanded={toolsOpen}
+              aria-controls="positions-tools-drawer"
+              className={[
+                'inline-flex min-h-[44px] cursor-pointer items-center gap-2 border px-3 py-2 text-sm font-medium transition',
+                toolsOpen || hasCustomTools
+                  ? 'border-ink bg-surface-subtle text-ink'
+                  : 'border-line bg-surface text-ink-secondary hover:border-ink hover:text-ink',
+              ].join(' ')}
             >
-              <FileSpreadsheet className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
-              <span>{t.exportCsv}</span>
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+              <span>{t.toolsToggle}</span>
+              {hasCustomTools && (
+                <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+              )}
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${toolsOpen ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
             </button>
           </div>
         </div>
 
-        {copyState === 'error' && (
-          <p role="alert" className="mt-2 text-xs font-medium text-action">
-            {t.copySummaryError}
-          </p>
-        )}
+        {/* Collapsible Tools Drawer (keeps default screen uncluttered) */}
+        {toolsOpen && (
+          <div
+            id="positions-tools-drawer"
+            className="no-print mt-4 flex flex-col gap-3 border-t border-line-subtle bg-surface-subtle px-4 py-3 lg:flex-row lg:items-center lg:justify-between"
+          >
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div role="group" aria-label={t.viewGroupAria} className="inline-flex">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  aria-pressed={viewMode === 'list'}
+                  className={[
+                    'min-h-[44px] cursor-pointer border px-3 py-2 text-sm font-medium transition',
+                    viewMode === 'list'
+                      ? 'border-ink bg-ink text-white'
+                      : 'border-line-strong bg-surface text-ink-secondary hover:border-ink hover:text-ink',
+                  ].join(' ')}
+                >
+                  {t.viewList}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('grouped')}
+                  aria-pressed={viewMode === 'grouped'}
+                  className={[
+                    '-ml-px min-h-[44px] cursor-pointer border px-3 py-2 text-sm font-medium transition',
+                    viewMode === 'grouped'
+                      ? 'border-ink bg-ink text-white'
+                      : 'border-line-strong bg-surface text-ink-secondary hover:border-ink hover:text-ink',
+                  ].join(' ')}
+                >
+                  {t.viewGrouped}
+                </button>
+              </div>
 
-        {/* Search + View mode + Sort row */}
-        <div className="no-print mt-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="relative w-full md:max-w-sm">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-muted"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t.searchPlaceholder}
-              aria-label={t.searchAria}
-              className="min-h-[44px] w-full border border-line-strong bg-surface-subtle py-2 pr-12 pl-10 text-sm text-ink placeholder:text-ink-muted focus:border-ink focus:bg-surface"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                aria-label={t.clearSearch}
-                className="absolute top-1/2 right-0 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 cursor-pointer items-center justify-center text-ink-muted hover:text-ink"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
-          </div>
+              <label className="inline-flex items-center gap-2 text-sm text-ink-secondary">
+                <span className="font-mono text-xs text-ink-muted uppercase">{t.sortLabel}:</span>
+                <select
+                  value={sortMode}
+                  onChange={(e) => setSortMode(e.target.value as SortMode)}
+                  aria-label={t.sortLabel}
+                  className="min-h-[44px] cursor-pointer border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-ink"
+                >
+                  <option value="default">{t.sortDefault}</option>
+                  <option value="sum_desc">{t.sortSumDesc}</option>
+                  <option value="sum_asc">{t.sortSumAsc}</option>
+                  <option value="price_desc">{t.sortPriceDesc}</option>
+                  <option value="qty_desc">{t.sortQtyDesc}</option>
+                  <option value="eta_asc">{t.sortEtaAsc}</option>
+                </select>
+              </label>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* List vs By-Dispatch toggle */}
-            <div role="group" aria-label={t.viewGroupAria} className="inline-flex">
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => setViewMode('list')}
-                aria-pressed={viewMode === 'list'}
-                className={[
-                  'min-h-[44px] cursor-pointer border px-3 py-2 text-sm font-medium transition',
-                  viewMode === 'list'
-                    ? 'border-ink bg-ink text-white'
-                    : 'border-line-strong bg-surface text-ink-secondary hover:border-ink hover:text-ink',
-                ].join(' ')}
+                onClick={handleCopySummary}
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 border border-line-strong bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-ink"
               >
-                {t.viewList}
+                {copyState === 'copied' ? (
+                  <>
+                    <Check className="h-4 w-4 text-accent" aria-hidden="true" />
+                    <span className="text-accent">{t.copiedSummary}</span>
+                  </>
+                ) : (
+                  <>
+                    <ClipboardCopy className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
+                    <span>{t.copySummary}</span>
+                  </>
+                )}
               </button>
+
               <button
                 type="button"
-                onClick={() => setViewMode('grouped')}
-                aria-pressed={viewMode === 'grouped'}
-                className={[
-                  '-ml-px min-h-[44px] cursor-pointer border px-3 py-2 text-sm font-medium transition',
-                  viewMode === 'grouped'
-                    ? 'border-ink bg-ink text-white'
-                    : 'border-line-strong bg-surface text-ink-secondary hover:border-ink hover:text-ink',
-                ].join(' ')}
+                onClick={() => downloadPositionsCsv(items, application.number, locale)}
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 border border-line-strong bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-ink"
               >
-                {t.viewGrouped}
+                <FileSpreadsheet className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
+                <span>{t.exportCsv}</span>
               </button>
             </div>
 
-            {/* Sort select */}
-            <label className="inline-flex items-center gap-2 text-sm text-ink-secondary">
-              <span className="sr-only sm:not-sr-only sm:font-mono sm:text-xs sm:text-ink-muted sm:uppercase">
-                {t.sortLabel}:
-              </span>
-              <select
-                value={sortMode}
-                onChange={(e) => setSortMode(e.target.value as SortMode)}
-                aria-label={t.sortLabel}
-                className="min-h-[44px] cursor-pointer border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-ink"
+            {copyState === 'error' && (
+              <p role="alert" className="text-xs font-medium text-action">
+                {t.copySummaryError}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Quiet underline filter tabs */}
+        <div
+          role="group"
+          aria-label={t.filtersAria}
+          className="no-print mt-4 flex flex-wrap gap-2"
+        >
+          {filterButtons.map((btn) => {
+            const active = filter === btn.id;
+            return (
+              <button
+                key={btn.id}
+                type="button"
+                onClick={() => setFilter(btn.id)}
+                aria-pressed={active}
+                className={[
+                  '-mb-px inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 border-b-2 px-2.5 py-2 text-sm transition',
+                  active
+                    ? 'border-ink font-semibold text-ink'
+                    : 'border-transparent font-medium text-ink-muted hover:text-ink',
+                ].join(' ')}
               >
-                <option value="default">{t.sortDefault}</option>
-                <option value="sum_desc">{t.sortSumDesc}</option>
-                <option value="sum_asc">{t.sortSumAsc}</option>
-                <option value="price_desc">{t.sortPriceDesc}</option>
-                <option value="qty_desc">{t.sortQtyDesc}</option>
-                <option value="eta_asc">{t.sortEtaAsc}</option>
-              </select>
-            </label>
-          </div>
-        </div>
-
-        {/* Underline filters + shipping split */}
-        <div className="mt-4 flex flex-col gap-3 border-t border-line-subtle pt-2 lg:flex-row lg:items-center lg:justify-between">
-          <div role="group" aria-label={t.filtersAria} className="no-print flex flex-wrap gap-1.5">
-            {filterButtons.map((btn) => {
-              const active = filter === btn.id;
-              return (
-                <button
-                  key={btn.id}
-                  type="button"
-                  onClick={() => setFilter(btn.id)}
-                  aria-pressed={active}
-                  className={[
-                    'inline-flex min-h-[44px] cursor-pointer items-center gap-2 border-b-2 px-2.5 py-2 text-sm font-medium transition',
-                    active
-                      ? 'border-ink text-ink'
-                      : 'border-transparent text-ink-muted hover:text-ink',
-                  ].join(' ')}
+                <span>{btn.label}</span>
+                <span
+                  className={`font-mono text-xs ${
+                    btn.id === 'pending' && btn.count > 0
+                      ? 'font-semibold text-pending'
+                      : 'text-ink-muted'
+                  }`}
                 >
-                  <span>{btn.label}</span>
-                  <span
-                    className={`font-mono text-xs ${
-                      btn.id === 'pending' && btn.count > 0
-                        ? 'font-semibold text-pending'
-                        : btn.id === 'analogs' && btn.count > 0
-                          ? 'font-semibold text-accent'
-                          : 'text-ink-muted'
-                    }`}
-                  >
-                    {btn.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {shippingGroups.length > 0 && (
-            <p className="font-mono text-xs text-ink-muted">
-              {shippingGroups
-                .map(
-                  (g) =>
-                    `${g.count} ${localizePositionsWord(g.count, locale)}: ${localizeShippingEta(g.eta, locale)}`
-                )
-                .join(' · ')}
-            </p>
-          )}
+                  {btn.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -447,13 +460,13 @@ export function PositionsList({
         </div>
       )}
 
-      {/* Editorial Footer Total + Partial Quote Control */}
+      {/* Clean Footer Total + Optional Partial Quote */}
       <div className="grid gap-5 border-t border-line bg-surface-subtle p-5 sm:p-6 lg:grid-cols-12 lg:items-center">
-        <div className="space-y-3 lg:col-span-7">
+        <div className="space-y-2.5 lg:col-span-7">
           {counts.pending > 0 ? (
             <div className="border-l-[3px] border-pending pl-4 text-sm leading-relaxed text-ink-secondary">
               <p className="font-semibold text-ink">{t.preliminaryTitle}</p>
-              <p className="mt-1">
+              <p className="mt-0.5">
                 {counts.matched === 0
                   ? t.preliminaryZero
                   : pendingNames.length === 1
@@ -468,22 +481,20 @@ export function PositionsList({
           )}
 
           {showPartialToggle && (
-            <div className="no-print">
-              <label className="inline-flex min-h-[44px] cursor-pointer items-start gap-2.5 text-sm font-medium text-ink">
+            <div className="no-print pl-4">
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-ink">
                 <input
                   type="checkbox"
                   checked={partialOnly}
                   onChange={(e) => setPartialOnly(e.target.checked)}
-                  className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#1b4636]"
+                  className="h-4 w-4 shrink-0 cursor-pointer accent-[#1b4636]"
                 />
-                <span>
-                  {t.partialQuoteLabel(counts.matched, pendingRealItems[0].id)}
-                </span>
+                <span>{t.partialQuoteLabel(counts.matched, pendingRealItems[0].id)}</span>
               </label>
               {partialOnly && (
                 <p
                   role="status"
-                  className="mt-2 border-l-[3px] border-accent bg-accent-soft px-3.5 py-2 text-sm leading-relaxed text-accent"
+                  className="mt-1 border-l-2 border-accent pl-3 text-sm text-accent"
                 >
                   {t.partialQuoteActive(
                     counts.matched,
@@ -498,7 +509,7 @@ export function PositionsList({
 
         <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between lg:col-span-5 lg:flex-col lg:items-end">
           <div className="lg:text-right">
-            <p className="font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
+            <p className="font-mono text-xs text-ink-muted uppercase">
               {counts.matched > 0
                 ? t.footerAssessedLabel(counts.matched, counts.total)
                 : t.footerTotalLabel}
@@ -514,9 +525,9 @@ export function PositionsList({
             <a
               href={invoice.url}
               download={invoice.filename}
-              className="no-print inline-flex min-h-[44px] items-center gap-2 border border-accent bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover"
+              className="no-print inline-flex min-h-[44px] items-center gap-2 border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:border-ink"
             >
-              <Download className="h-4 w-4" aria-hidden="true" />
+              <Download className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
               <span>{t.downloadInvoiceBtn(invoice.number)}</span>
             </a>
           )}

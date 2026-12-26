@@ -45,39 +45,19 @@ export function ScenarioSwitcher({ activeScenario, t, onChange }: ScenarioSwitch
   return (
     <section
       aria-label={t.switcher.ariaSection}
-      className="no-print border-b border-line bg-surface-muted"
+      className="no-print border-b border-line-subtle bg-surface-muted/70"
     >
-      <div className="mx-auto max-w-6xl px-4 py-2.5 sm:px-6">
-        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-start">
-            <span className="font-mono text-xs font-medium tracking-wide text-ink-muted uppercase">
+      <div className="mx-auto max-w-6xl px-4 py-1.5 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
+            <span className="mr-2 font-mono text-xs text-ink-muted uppercase">
               {t.switcher.label}
             </span>
 
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 border border-line-strong bg-surface px-2.5 py-1.5 font-mono text-xs font-medium text-ink-secondary transition hover:border-ink hover:text-ink lg:hidden"
-            >
-              {linkState === 'copied' ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                  <span className="text-accent">{t.switcher.copiedLink}</span>
-                </>
-              ) : (
-                <>
-                  <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t.switcher.copyLink}</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
             <div
               role="tablist"
               aria-label={t.switcher.ariaTablist}
-              className="flex flex-wrap gap-1.5"
+              className="flex flex-wrap gap-1"
             >
               {SCENARIO_ORDER.map((id, idx) => {
                 const isSource = SCENARIOS[id].isSourceData;
@@ -98,26 +78,16 @@ export function ScenarioSwitcher({ activeScenario, t, onChange }: ScenarioSwitch
                     onClick={() => onChange(id)}
                     onKeyDown={(e) => handleKeyDown(e, idx)}
                     className={[
-                      'inline-flex min-h-[44px] cursor-pointer items-center gap-2 border px-3 py-2 text-sm font-medium transition',
+                      'inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 border-b-2 px-2.5 py-1.5 text-sm transition',
                       isActive
-                        ? 'border-ink bg-ink text-white'
-                        : 'border-line bg-surface text-ink-secondary hover:border-ink hover:text-ink',
+                        ? 'border-ink font-semibold text-ink'
+                        : 'border-transparent font-medium text-ink-muted hover:text-ink',
                     ].join(' ')}
                   >
-                    <span
-                      className={`font-mono text-xs ${
-                        isActive ? 'text-neutral-300' : 'text-ink-muted'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      0{idx + 1}
-                    </span>
                     <span>{t.scenarios[id].tabLabel}</span>
                     {isSource && (
                       <span
-                        className={`h-2 w-2 rounded-full ${
-                          isActive ? 'bg-emerald-400' : 'bg-accent'
-                        }`}
+                        className="h-1.5 w-1.5 rounded-full bg-accent"
                         title={t.switcher.sourceDataTitle}
                       />
                     )}
@@ -125,37 +95,35 @@ export function ScenarioSwitcher({ activeScenario, t, onChange }: ScenarioSwitch
                 );
               })}
             </div>
-
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="hidden min-h-[44px] cursor-pointer items-center gap-1.5 border border-line-strong bg-surface px-3 py-2 font-mono text-xs font-medium text-ink-secondary transition hover:border-ink hover:text-ink lg:inline-flex"
-            >
-              {linkState === 'copied' ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                  <span className="text-accent">{t.switcher.copiedLink}</span>
-                </>
-              ) : (
-                <>
-                  <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t.switcher.copyLink}</span>
-                </>
-              )}
-            </button>
           </div>
+
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 px-2.5 py-1.5 font-mono text-xs text-ink-muted transition hover:text-ink"
+          >
+            {linkState === 'copied' ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                <span className="text-accent">{t.switcher.copiedLink}</span>
+              </>
+            ) : (
+              <>
+                <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.switcher.copyLink}</span>
+              </>
+            )}
+          </button>
         </div>
 
         {linkState === 'error' && (
-          <p role="alert" className="mt-2 text-xs font-medium text-action">
+          <p role="alert" className="pb-1 text-xs font-medium text-action">
             {t.switcher.copyLinkError}
           </p>
         )}
 
         {current.demoBanner && (
-          <p className="mt-2.5 border-l-2 border-ink-muted pl-3 text-sm leading-relaxed text-ink-secondary">
-            {current.demoBanner}
-          </p>
+          <p className="pb-2 text-xs leading-relaxed text-ink-secondary">{current.demoBanner}</p>
         )}
       </div>
     </section>
