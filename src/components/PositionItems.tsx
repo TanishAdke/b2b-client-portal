@@ -1,23 +1,22 @@
 import { ArrowDown, ArrowRight } from 'lucide-react';
+import { localizeShippingEta, type Locale, type Translations } from '../i18n/translations';
 import type { OrderItem } from '../types/application';
-import {
-  classifyMatchRelation,
-  formatRubFromKopecks,
-  formatShippingEta,
-} from '../utils/calculations';
+import { classifyMatchRelation, formatRubFromKopecks } from '../utils/calculations';
 
 interface PositionItemProps {
   item: OrderItem;
+  locale: Locale;
+  t: Translations['positions'];
 }
 
-function MatchTag({ item }: PositionItemProps) {
+function MatchTag({ item, t }: { item: OrderItem; t: Translations['positions'] }) {
   if (item.isDemoPlaceholder) {
     return (
       <span
-        className="inline-block border border-line-strong bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-secondary"
-        title={item.demoNote}
+        className="inline-block border border-line-strong bg-surface-muted px-2 py-0.5 font-mono text-xs font-medium text-ink-secondary"
+        title={t.demoNote}
       >
-        демо-пример
+        {t.demoBadge}
       </span>
     );
   }
@@ -27,10 +26,10 @@ function MatchTag({ item }: PositionItemProps) {
   if (info.relation === 'pending') {
     return (
       <span
-        className="inline-block border border-pending-border bg-pending-soft px-1.5 py-0.5 font-mono text-[10px] font-semibold text-pending"
+        className="inline-block border border-pending-border bg-pending-soft px-2 py-0.5 font-mono text-xs font-semibold text-pending"
         title={info.hint}
       >
-        ожидает подбора
+        {t.pendingBadge}
       </span>
     );
   }
@@ -38,25 +37,33 @@ function MatchTag({ item }: PositionItemProps) {
   if (info.relation === 'analog') {
     return (
       <span
-        className="inline-block border border-accent-border bg-accent-soft px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent"
+        className="inline-block border border-accent-border bg-accent-soft px-2 py-0.5 font-mono text-xs font-medium text-accent"
         title={info.hint}
       >
-        аналог / марка
+        {t.analogBadge}
+      </span>
+    );
+  }
+
+  if (info.relation === 'exact') {
+    return (
+      <span className="inline-block border border-line bg-surface-subtle px-2 py-0.5 font-mono text-xs text-ink-muted">
+        {t.exactBadge}
       </span>
     );
   }
 
   return (
     <span
-      className="inline-block border border-line bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] text-ink-muted"
+      className="inline-block border border-line bg-surface-subtle px-2 py-0.5 font-mono text-xs text-ink-muted"
       title={info.hint}
     >
-      уточнено
+      {t.normalizedBadge}
     </span>
   );
 }
 
-export function PositionRow({ item }: PositionItemProps) {
+export function PositionRow({ item, locale, t }: PositionItemProps) {
   const isPending = item.status === 'pending' && !item.isDemoPlaceholder;
   const isDemo = Boolean(item.isDemoPlaceholder);
 
@@ -71,90 +78,89 @@ export function PositionRow({ item }: PositionItemProps) {
             : 'hover:bg-surface-subtle',
       ].join(' ')}
     >
-      <td className="py-3.5 pr-2 pl-4 font-mono text-xs text-ink-muted">
+      <td className="py-4 pr-2 pl-4 font-mono text-sm text-ink-muted">
         {String(item.id).padStart(2, '0')}
       </td>
 
       {/* Client request */}
-      <td className="min-w-[200px] py-3.5 pr-3">
-        <p className="text-[13px] leading-snug text-ink">{item.clientName}</p>
+      <td className="min-w-[200px] py-4 pr-3">
+        <p className="text-sm leading-snug break-words text-ink">{item.clientName}</p>
       </td>
 
       {/* Link arrow */}
-      <td className="w-7 py-3.5 text-center" aria-hidden="true">
+      <td className="w-7 py-4 text-center" aria-hidden="true">
         <ArrowRight
-          className={`mx-auto mt-0.5 h-3.5 w-3.5 ${
-            isPending ? 'text-pending' : 'text-line-strong'
-          }`}
+          className={`mx-auto mt-0.5 h-4 w-4 ${isPending ? 'text-pending' : 'text-line-strong'}`}
         />
       </td>
 
       {/* Supplier offer */}
-      <td className="min-w-[250px] py-3.5 pr-4">
+      <td className="min-w-[250px] py-4 pr-4">
         {isPending ? (
-          <div className="space-y-1">
-            <MatchTag item={item} />
-            <p className="text-xs leading-relaxed text-ink-secondary">
-              Поставщик ещё не выбран. Это не бесплатная позиция и не ошибка — цена и срок появятся
-              после ответа.
-            </p>
+          <div className="space-y-1.5">
+            <MatchTag item={item} t={t} />
+            <p className="text-sm leading-relaxed text-ink-secondary">{t.pendingBody}</p>
           </div>
         ) : (
           <div className="space-y-1.5">
-            <p className="text-[13px] leading-snug font-medium text-ink">{item.supplierName}</p>
-            <div className="flex flex-wrap items-center gap-1.5">
+            <p className="text-sm leading-snug font-medium break-words text-ink">
+              {item.supplierName}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
               {item.supplierSku && (
-                <span className="font-mono text-[10px] text-ink-muted">{item.supplierSku}</span>
+                <span className="font-mono text-xs break-all text-ink-muted">
+                  {item.supplierSku}
+                </span>
               )}
-              <MatchTag item={item} />
+              <MatchTag item={item} t={t} />
             </div>
-            {isDemo && item.demoNote && (
-              <p className="text-[11px] leading-snug text-ink-muted">{item.demoNote}</p>
-            )}
+            {isDemo && <p className="text-xs leading-relaxed text-ink-muted">{t.demoNote}</p>}
           </div>
         )}
       </td>
 
       {/* Quantity */}
-      <td className="py-3.5 pr-4 text-right whitespace-nowrap font-mono text-xs text-ink">
+      <td className="py-4 pr-4 text-right whitespace-nowrap font-mono text-sm text-ink">
         {item.quantity} <span className="text-ink-muted">{item.unit}</span>
       </td>
 
       {/* Unit price */}
-      <td className="py-3.5 pr-4 text-right whitespace-nowrap tabular-nums text-[13px]">
+      <td className="py-4 pr-4 text-right whitespace-nowrap tabular-nums text-sm">
         {item.unitPriceKopecks !== null ? (
           <span className="text-ink-secondary">
             {formatRubFromKopecks(item.unitPriceKopecks)}
           </span>
         ) : (
-          <span className="font-mono text-[11px] text-pending">уточняется</span>
+          <span className="font-mono text-xs font-medium text-pending">{t.pricePending}</span>
         )}
       </td>
 
       {/* Line total */}
-      <td className="py-3.5 pr-4 text-right whitespace-nowrap tabular-nums text-[13px]">
+      <td className="py-4 pr-4 text-right whitespace-nowrap tabular-nums text-sm">
         {item.lineTotalKopecks !== null ? (
           <span className="font-semibold text-ink">
             {formatRubFromKopecks(item.lineTotalKopecks)}
           </span>
         ) : (
-          <span className="font-mono text-[11px] font-medium text-pending">не оценено</span>
+          <span className="font-mono text-xs font-semibold text-pending">{t.sumPending}</span>
         )}
       </td>
 
       {/* Shipping ETA */}
-      <td className="min-w-[140px] py-3.5 pr-4 text-xs leading-snug">
+      <td className="min-w-[150px] py-4 pr-4 text-sm leading-snug">
         {item.shippingEta ? (
-          <span className="text-ink-secondary">{formatShippingEta(item.shippingEta)}</span>
+          <span className="text-ink-secondary">
+            {localizeShippingEta(item.shippingEta, locale)}
+          </span>
         ) : (
-          <span className="font-mono text-[11px] text-pending">после подбора</span>
+          <span className="font-mono text-xs text-pending">{t.etaPending}</span>
         )}
       </td>
     </tr>
   );
 }
 
-export function PositionCard({ item }: PositionItemProps) {
+export function PositionCard({ item, locale, t }: PositionItemProps) {
   const isPending = item.status === 'pending' && !item.isDemoPlaceholder;
   const isDemo = Boolean(item.isDemoPlaceholder);
 
@@ -169,77 +175,74 @@ export function PositionCard({ item }: PositionItemProps) {
             : 'border-line bg-surface',
       ].join(' ')}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-xs font-medium text-ink-muted">
           №{String(item.id).padStart(2, '0')}
         </span>
-        <MatchTag item={item} />
+        <MatchTag item={item} t={t} />
       </div>
 
-      <div className="mt-2.5 space-y-1">
-        <p className="font-mono text-[10px] text-ink-muted uppercase">Ваша заявка</p>
-        <p className="text-sm leading-snug text-ink">{item.clientName}</p>
+      <div className="mt-3 space-y-1">
+        <p className="font-mono text-xs text-ink-muted uppercase">{t.cardClient}</p>
+        <p className="text-base leading-snug break-words text-ink">{item.clientName}</p>
       </div>
 
-      <div className="my-2 flex items-center gap-2 text-line-strong" aria-hidden="true">
+      <div className="my-2.5 flex items-center gap-2 text-line-strong" aria-hidden="true">
         <span className="h-px flex-1 bg-line-subtle" />
-        <ArrowDown className={`h-3.5 w-3.5 ${isPending ? 'text-pending' : 'text-ink-muted'}`} />
+        <ArrowDown className={`h-4 w-4 ${isPending ? 'text-pending' : 'text-ink-muted'}`} />
         <span className="h-px flex-1 bg-line-subtle" />
       </div>
 
       <div className="space-y-1">
-        <p className="font-mono text-[10px] text-ink-muted uppercase">Предложение поставщика</p>
+        <p className="font-mono text-xs text-ink-muted uppercase">{t.cardSupplier}</p>
         {isPending ? (
-          <p className="text-xs leading-relaxed text-ink-secondary">
-            Поставщик ещё не выбран. Не бесплатная позиция и не ошибка — цена и срок появятся после
-            ответа.
-          </p>
+          <p className="text-sm leading-relaxed text-ink-secondary">{t.pendingBody}</p>
         ) : (
           <>
-            <p className="text-sm leading-snug font-medium text-ink">{item.supplierName}</p>
+            <p className="text-base leading-snug font-medium break-words text-ink">
+              {item.supplierName}
+            </p>
             {item.supplierSku && (
-              <p className="font-mono text-[10px] text-ink-muted">{item.supplierSku}</p>
+              <p className="font-mono text-xs break-all text-ink-muted">{item.supplierSku}</p>
             )}
-            {isDemo && item.demoNote && (
-              <p className="text-[11px] leading-snug text-ink-muted">{item.demoNote}</p>
-            )}
+            {isDemo && <p className="text-xs leading-relaxed text-ink-muted">{t.demoNote}</p>}
           </>
         )}
       </div>
 
-      <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-line-subtle pt-3 text-xs">
+      <dl className="mt-3.5 grid grid-cols-3 gap-2 border-t border-line-subtle pt-3 text-sm">
         <div>
-          <dt className="font-mono text-[10px] text-ink-muted uppercase">Кол-во</dt>
+          <dt className="font-mono text-xs text-ink-muted uppercase">{t.cardQty}</dt>
           <dd className="mt-0.5 font-mono font-medium text-ink">
             {item.quantity} {item.unit}
           </dd>
         </div>
         <div>
-          <dt className="font-mono text-[10px] text-ink-muted uppercase">Цена</dt>
+          <dt className="font-mono text-xs text-ink-muted uppercase">{t.cardPrice}</dt>
           <dd className="mt-0.5 tabular-nums text-ink-secondary">
             {item.unitPriceKopecks !== null ? (
               formatRubFromKopecks(item.unitPriceKopecks, { hideZeroDecimals: true })
             ) : (
-              <span className="font-mono text-[11px] text-pending">уточн.</span>
+              <span className="font-mono text-xs text-pending">{t.pricePending}</span>
             )}
           </dd>
         </div>
         <div className="text-right">
-          <dt className="font-mono text-[10px] text-ink-muted uppercase">Сумма</dt>
+          <dt className="font-mono text-xs text-ink-muted uppercase">{t.cardSum}</dt>
           <dd className="mt-0.5 tabular-nums font-semibold text-ink">
             {item.lineTotalKopecks !== null ? (
               formatRubFromKopecks(item.lineTotalKopecks, { hideZeroDecimals: true })
             ) : (
-              <span className="font-mono text-[11px] text-pending">нет цены</span>
+              <span className="font-mono text-xs text-pending">{t.sumPending}</span>
             )}
           </dd>
         </div>
       </dl>
 
-      <p className="mt-2 text-[11px] text-ink-muted">
+      <p className="mt-2.5 text-xs text-ink-muted">
         {item.shippingEta
-          ? `Отгрузка: ${formatShippingEta(item.shippingEta)}`
-          : 'Отгрузка: уточняется после подбора'}
+          ? `${t.cardEtaPrefix} ${localizeShippingEta(item.shippingEta, locale)}`
+          : t.cardEtaPending}
       </p>
     </article>
   );

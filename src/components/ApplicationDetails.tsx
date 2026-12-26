@@ -1,71 +1,90 @@
 import { useState } from 'react';
 import { Check, ChevronDown, Copy } from 'lucide-react';
+import type { Translations } from '../i18n/translations';
 import type { ApplicationData } from '../types/application';
 
 interface ApplicationDetailsProps {
   application: ApplicationData;
   updatedAt: string;
+  t: Translations['details'];
 }
 
-function CopyButton({ value, label }: { value: string; label: string }) {
-  const [copied, setCopied] = useState(false);
+function CopyButton({
+  value,
+  label,
+  copyTitle,
+  copiedText,
+  errorText,
+}: {
+  value: string;
+  label: string;
+  copyTitle: (label: string) => string;
+  copiedText: string;
+  errorText: string;
+}) {
+  const [state, setState] = useState<'idle' | 'copied' | 'error'>('idle');
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(value);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      setState('copied');
+      window.setTimeout(() => setState('idle'), 1800);
     } catch {
-      // ignore clipboard errors in restricted environments
+      setState('error');
+      window.setTimeout(() => setState('idle'), 3500);
     }
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      title={`Скопировать ${label}`}
-      aria-label={`Скопировать ${label}: ${value}`}
-      className="no-print ml-1.5 inline-flex cursor-pointer items-center gap-1 text-ink-muted transition hover:text-ink"
-    >
-      {copied ? (
-        <span className="inline-flex items-center gap-0.5 font-mono text-[10px] text-accent">
-          <Check className="h-3 w-3" aria-hidden="true" />
-          ок
+    <span className="inline-flex flex-wrap items-center">
+      <button
+        type="button"
+        onClick={handleCopy}
+        title={copyTitle(label)}
+        aria-label={`${copyTitle(label)}: ${value}`}
+        className="no-print -my-2 ml-1 inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1 px-2 text-ink-muted transition hover:text-ink"
+      >
+        {state === 'copied' ? (
+          <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-accent">
+            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            {copiedText}
+          </span>
+        ) : (
+          <Copy className="h-4 w-4" aria-hidden="true" />
+        )}
+      </button>
+      {state === 'error' && (
+        <span role="alert" className="text-xs font-medium text-action">
+          {errorText}
         </span>
-      ) : (
-        <Copy className="h-3 w-3" aria-hidden="true" />
       )}
-    </button>
+    </span>
   );
 }
 
-export function ApplicationDetails({ application, updatedAt }: ApplicationDetailsProps) {
+export function ApplicationDetails({ application, updatedAt, t }: ApplicationDetailsProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <section
-      aria-label="Реквизиты покупателя и детали заявки"
-      className="border border-line bg-surface"
-    >
+    <section aria-label={t.ariaLabel} className="border border-line bg-surface">
       {/* Mobile toggle */}
       <button
         type="button"
         onClick={() => setMobileOpen((prev) => !prev)}
         aria-expanded={mobileOpen}
         aria-controls="application-details-panel"
-        className="flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-3.5 text-left md:hidden"
+        className="flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-3 px-5 py-3 text-left md:hidden"
       >
         <div className="min-w-0">
-          <p className="font-mono text-[10px] font-medium tracking-widest text-ink-muted uppercase">
-            Реквизиты и контакты
+          <p className="font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
+            {t.mobileToggleLabel}
           </p>
           <p className="mt-0.5 truncate text-sm font-medium text-ink">
-            {application.payer.name} · ИНН {application.payer.inn}
+            {application.payer.name} · {t.inn} {application.payer.inn}
           </p>
         </div>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${
+          className={`h-5 w-5 shrink-0 text-ink-muted transition-transform ${
             mobileOpen ? 'rotate-180' : ''
           }`}
           aria-hidden="true"
@@ -81,96 +100,124 @@ export function ApplicationDetails({ application, updatedAt }: ApplicationDetail
       >
         {/* Buyer / Payer */}
         <div className="p-5 sm:p-6 md:col-span-6 md:border-r md:border-line">
-          <h2 className="font-mono text-[10px] font-medium tracking-widest text-ink-muted uppercase">
-            Покупатель / Плательщик
+          <h2 className="font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
+            {t.buyerHeading}
           </h2>
-          <p className="mt-2 text-base font-semibold text-ink">{application.payer.name}</p>
+          <p className="mt-2 text-lg font-semibold text-ink">{application.payer.name}</p>
 
-          <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2.5 text-sm sm:grid-cols-2">
+          <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
             <div>
-              <dt className="font-mono text-[10px] text-ink-muted uppercase">ИНН</dt>
-              <dd className="mt-0.5 flex items-center font-mono text-xs font-medium text-ink">
+              <dt className="font-mono text-xs text-ink-muted uppercase">{t.inn}</dt>
+              <dd className="mt-0.5 flex flex-wrap items-center font-mono text-sm font-medium text-ink">
                 {application.payer.inn}
-                <CopyButton value={application.payer.inn} label="ИНН" />
+                <CopyButton
+                  value={application.payer.inn}
+                  label={t.inn}
+                  copyTitle={t.copyTitle}
+                  copiedText={t.copied}
+                  errorText={t.copyError}
+                />
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[10px] text-ink-muted uppercase">КПП</dt>
-              <dd className="mt-0.5 flex items-center font-mono text-xs font-medium text-ink">
+              <dt className="font-mono text-xs text-ink-muted uppercase">{t.kpp}</dt>
+              <dd className="mt-0.5 flex flex-wrap items-center font-mono text-sm font-medium text-ink">
                 {application.payer.kpp}
-                <CopyButton value={application.payer.kpp} label="КПП" />
+                <CopyButton
+                  value={application.payer.kpp}
+                  label={t.kpp}
+                  copyTitle={t.copyTitle}
+                  copiedText={t.copied}
+                  errorText={t.copyError}
+                />
               </dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="font-mono text-[10px] text-ink-muted uppercase">Адрес</dt>
-              <dd className="mt-0.5 text-sm text-ink">{application.payer.address}</dd>
+              <dt className="font-mono text-xs text-ink-muted uppercase">{t.address}</dt>
+              <dd className="mt-0.5 text-base break-words text-ink">{application.payer.address}</dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="font-mono text-[10px] text-ink-muted uppercase">Email</dt>
-              <dd className="mt-0.5 flex items-center text-sm">
+              <dt className="font-mono text-xs text-ink-muted uppercase">{t.email}</dt>
+              <dd className="mt-0.5 flex flex-wrap items-center text-base">
                 <a
                   href={`mailto:${application.payer.email}`}
-                  className="font-medium text-accent underline-offset-2 hover:underline"
+                  className="font-medium break-all text-accent underline-offset-2 hover:underline"
                 >
                   {application.payer.email}
                 </a>
-                <CopyButton value={application.payer.email} label="email" />
+                <CopyButton
+                  value={application.payer.email}
+                  label={t.email}
+                  copyTitle={t.copyTitle}
+                  copiedText={t.copied}
+                  errorText={t.copyError}
+                />
               </dd>
             </div>
           </dl>
 
           {application.payer.isFictional && (
-            <p className="mt-3 text-[11px] leading-snug text-pending">
-              {application.payer.note}
-            </p>
+            <p className="mt-3 text-xs leading-relaxed text-pending">{t.payerNote}</p>
           )}
         </div>
 
         {/* Request & Supplier */}
         <div className="border-t border-line p-5 sm:p-6 md:col-span-6 md:border-t-0">
-          <h2 className="font-mono text-[10px] font-medium tracking-widest text-ink-muted uppercase">
-            Параметры заявки и контакты
+          <h2 className="font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
+            {t.requestHeading}
           </h2>
 
-          <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
+          <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
             <div>
-              <dt className="font-mono text-[10px] text-ink-muted uppercase">Заявка</dt>
-              <dd className="mt-0.5 flex items-center font-mono text-xs font-semibold text-ink">
+              <dt className="font-mono text-xs text-ink-muted uppercase">{t.order}</dt>
+              <dd className="mt-0.5 flex flex-wrap items-center font-mono text-sm font-semibold text-ink">
                 №{application.number}
-                <CopyButton value={application.number} label="номер заявки" />
+                <CopyButton
+                  value={application.number}
+                  label={t.order}
+                  copyTitle={t.copyTitle}
+                  copiedText={t.copied}
+                  errorText={t.copyError}
+                />
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[10px] text-ink-muted uppercase">Счёт</dt>
-              <dd className="mt-0.5 flex items-center font-mono text-xs font-semibold text-ink">
+              <dt className="font-mono text-xs text-ink-muted uppercase">{t.invoice}</dt>
+              <dd className="mt-0.5 flex flex-wrap items-center font-mono text-sm font-semibold text-ink">
                 {application.invoice.number}
-                <CopyButton value={application.invoice.number} label="номер счёта" />
+                <CopyButton
+                  value={application.invoice.number}
+                  label={t.invoice}
+                  copyTitle={t.copyTitle}
+                  copiedText={t.copied}
+                  errorText={t.copyError}
+                />
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[10px] text-ink-muted uppercase">Создана</dt>
-              <dd className="mt-0.5 text-xs text-ink-secondary">{application.createdAt}</dd>
+              <dt className="font-mono text-xs text-ink-muted uppercase">{t.created}</dt>
+              <dd className="mt-0.5 text-sm text-ink-secondary">{t.createdAt}</dd>
             </div>
             <div>
-              <dt className="font-mono text-[10px] text-ink-muted uppercase">Обновлена</dt>
-              <dd className="mt-0.5 text-xs text-ink-secondary">{updatedAt}</dd>
+              <dt className="font-mono text-xs text-ink-muted uppercase">{t.updated}</dt>
+              <dd className="mt-0.5 text-sm text-ink-secondary">{updatedAt}</dd>
             </div>
-            <div className="col-span-2">
-              <dt className="font-mono text-[10px] text-ink-muted uppercase">Поставщик</dt>
-              <dd className="mt-0.5 text-sm font-medium text-ink">
+            <div className="sm:col-span-2">
+              <dt className="font-mono text-xs text-ink-muted uppercase">{t.supplier}</dt>
+              <dd className="mt-0.5 text-base font-medium text-ink">
                 {application.supplier.name}
-                <span className="block text-[11px] font-normal text-ink-muted">
-                  {application.supplier.note}
+                <span className="mt-0.5 block text-xs font-normal text-ink-muted">
+                  {t.supplierNote}
                 </span>
               </dd>
             </div>
-            <div className="col-span-2 border-t border-line-subtle pt-2.5">
-              <dt className="font-mono text-[10px] text-ink-muted uppercase">Менеджер</dt>
-              <dd className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-secondary">
-                <span className="font-medium text-ink">{application.manager.name}</span>
+            <div className="border-t border-line-subtle pt-3 sm:col-span-2">
+              <dt className="font-mono text-xs text-ink-muted uppercase">{t.manager}</dt>
+              <dd className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-secondary">
+                <span className="font-medium text-ink">{t.managerName}</span>
                 <a
                   href={`mailto:${application.manager.email}`}
-                  className="text-accent underline-offset-2 hover:underline"
+                  className="break-all text-accent underline-offset-2 hover:underline"
                 >
                   {application.manager.email}
                 </a>

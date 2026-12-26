@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Download, Search, X } from 'lucide-react';
-import type { InvoiceInfo, OrderItem } from '../types/application';
 import {
-  formatRubFromKopecks,
-  formatShippingEta,
-  getItemCounts,
-  getShippingGroups,
-  pluralizePositions,
-} from '../utils/calculations';
+  localizePositionsWord,
+  localizeShippingEta,
+  type Locale,
+  type Translations,
+} from '../i18n/translations';
+import type { InvoiceInfo, OrderItem } from '../types/application';
+import { formatRubFromKopecks, getItemCounts, getShippingGroups } from '../utils/calculations';
 import { PositionCard, PositionRow } from './PositionItems';
 
 type FilterMode = 'all' | 'matched' | 'pending';
@@ -17,6 +17,8 @@ interface PositionsListProps {
   assessedTotalKopecks: number;
   invoice: InvoiceInfo;
   invoiceAvailable: boolean;
+  locale: Locale;
+  t: Translations['positions'];
 }
 
 export function PositionsList({
@@ -24,6 +26,8 @@ export function PositionsList({
   assessedTotalKopecks,
   invoice,
   invoiceAvailable,
+  locale,
+  t,
 }: PositionsListProps) {
   const [filter, setFilter] = useState<FilterMode>('all');
   const [query, setQuery] = useState('');
@@ -47,9 +51,9 @@ export function PositionsList({
   }, [items, filter, query]);
 
   const filterButtons: Array<{ id: FilterMode; label: string; count: number }> = [
-    { id: 'all', label: 'Все', count: counts.total },
-    { id: 'matched', label: 'Подобраны', count: counts.matched },
-    { id: 'pending', label: 'Ожидают', count: counts.pending },
+    { id: 'all', label: t.filterAll, count: counts.total },
+    { id: 'matched', label: t.filterMatched, count: counts.matched },
+    { id: 'pending', label: t.filterPending, count: counts.pending },
   ];
 
   const pendingNames = items
@@ -57,55 +61,49 @@ export function PositionsList({
     .map((i) => `№${i.id} «${i.clientName}»`);
 
   return (
-    <section
-      aria-labelledby="positions-heading"
-      className="border border-line bg-surface"
-    >
+    <section aria-labelledby="positions-heading" className="border border-line bg-surface">
       {/* Header + Toolbar */}
       <div className="border-b border-line p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h2 id="positions-heading" className="text-lg font-semibold tracking-tight text-ink">
-              Спецификация позиций
+            <h2 id="positions-heading" className="text-xl font-semibold tracking-tight text-ink">
+              {t.heading}
             </h2>
-            <p className="mt-1 text-xs text-ink-secondary sm:text-sm">
-              Сопоставление вашей заявки и предложений поставщиков с ценами и сроками отгрузки.
-            </p>
+            <p className="mt-1 text-base text-ink-secondary">{t.subtitle}</p>
+            {t.originalDataNote && (
+              <p className="mt-1 font-mono text-xs text-ink-muted">{t.originalDataNote}</p>
+            )}
           </div>
 
-          <div className="no-print relative w-full lg:w-72">
+          <div className="no-print relative w-full lg:w-80">
             <Search
-              className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-muted"
               aria-hidden="true"
             />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Название или артикул"
-              aria-label="Поиск по товарным позициям"
-              className="w-full border border-line bg-surface-subtle py-1.5 pr-8 pl-8 text-xs text-ink placeholder:text-ink-muted focus:border-ink focus:bg-surface sm:text-sm"
+              placeholder={t.searchPlaceholder}
+              aria-label={t.searchAria}
+              className="min-h-[44px] w-full border border-line-strong bg-surface-subtle py-2 pr-12 pl-10 text-sm text-ink placeholder:text-ink-muted focus:border-ink focus:bg-surface"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                aria-label="Очистить поиск"
-                className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer p-0.5 text-ink-muted hover:text-ink"
+                aria-label={t.clearSearch}
+                className="absolute top-1/2 right-0 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 cursor-pointer items-center justify-center text-ink-muted hover:text-ink"
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
           </div>
         </div>
 
         {/* Underline filters + shipping split */}
-        <div className="mt-5 flex flex-col gap-3 border-t border-line-subtle pt-3 sm:flex-row sm:items-center sm:justify-between">
-          <div
-            role="group"
-            aria-label="Фильтр позиций по статусу"
-            className="no-print flex flex-wrap gap-4"
-          >
+        <div className="mt-5 flex flex-col gap-3 border-t border-line-subtle pt-2 lg:flex-row lg:items-center lg:justify-between">
+          <div role="group" aria-label={t.filtersAria} className="no-print flex flex-wrap gap-2">
             {filterButtons.map((btn) => {
               const active = filter === btn.id;
               return (
@@ -115,7 +113,7 @@ export function PositionsList({
                   onClick={() => setFilter(btn.id)}
                   aria-pressed={active}
                   className={[
-                    '-mb-px inline-flex cursor-pointer items-center gap-1.5 border-b-2 pb-1 text-xs font-medium transition',
+                    'inline-flex min-h-[44px] cursor-pointer items-center gap-2 border-b-2 px-2.5 py-2 text-sm font-medium transition',
                     active
                       ? 'border-ink text-ink'
                       : 'border-transparent text-ink-muted hover:text-ink',
@@ -123,8 +121,8 @@ export function PositionsList({
                 >
                   <span>{btn.label}</span>
                   <span
-                    className={`font-mono text-[11px] ${
-                      btn.id === 'pending' && btn.count > 0 ? 'text-pending' : 'text-ink-muted'
+                    className={`font-mono text-xs ${
+                      btn.id === 'pending' && btn.count > 0 ? 'font-semibold text-pending' : 'text-ink-muted'
                     }`}
                   >
                     {btn.count}
@@ -135,10 +133,11 @@ export function PositionsList({
           </div>
 
           {shippingGroups.length > 0 && (
-            <p className="font-mono text-[11px] text-ink-muted">
+            <p className="font-mono text-xs text-ink-muted">
               {shippingGroups
                 .map(
-                  (g) => `${g.count} ${pluralizePositions(g.count)}: ${formatShippingEta(g.eta)}`
+                  (g) =>
+                    `${g.count} ${localizePositionsWord(g.count, locale)}: ${localizeShippingEta(g.eta, locale)}`
                 )
                 .join(' · ')}
             </p>
@@ -155,38 +154,37 @@ export function PositionsList({
       >
         <table className="w-full border-collapse text-left">
           <caption id="positions-table-caption" className="sr-only">
-            Сравнение исходных позиций заявки №853933 и предложений поставщика с ценами, суммами и
-            сроками отгрузки.
+            {t.tableCaption}
           </caption>
           <thead>
-            <tr className="border-b border-line bg-surface-subtle font-mono text-[10px] font-medium tracking-wider text-ink-muted uppercase">
-              <th scope="col" className="py-2.5 pr-2 pl-4">
-                №
+            <tr className="border-b border-line bg-surface-subtle font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
+              <th scope="col" className="py-3 pr-2 pl-4">
+                {t.colNum}
               </th>
-              <th scope="col" className="py-2.5 pr-3">
-                Ваша заявка
+              <th scope="col" className="py-3 pr-3">
+                {t.colClient}
               </th>
-              <th scope="col" className="w-7 py-2.5" aria-label="Связь" />
-              <th scope="col" className="py-2.5 pr-4">
-                Предложение поставщика
+              <th scope="col" className="w-7 py-3" aria-label={t.colLink} />
+              <th scope="col" className="py-3 pr-4">
+                {t.colSupplier}
               </th>
-              <th scope="col" className="py-2.5 pr-4 text-right">
-                Кол-во
+              <th scope="col" className="py-3 pr-4 text-right">
+                {t.colQty}
               </th>
-              <th scope="col" className="py-2.5 pr-4 text-right">
-                Цена, ₽
+              <th scope="col" className="py-3 pr-4 text-right">
+                {t.colPrice}
               </th>
-              <th scope="col" className="py-2.5 pr-4 text-right">
-                Сумма, ₽
+              <th scope="col" className="py-3 pr-4 text-right">
+                {t.colSum}
               </th>
-              <th scope="col" className="py-2.5 pr-4">
-                Отгрузка
+              <th scope="col" className="py-3 pr-4">
+                {t.colEta}
               </th>
             </tr>
           </thead>
           <tbody>
             {filteredItems.map((item) => (
-              <PositionRow key={item.id} item={item} />
+              <PositionRow key={item.id} item={item} locale={locale} t={t} />
             ))}
           </tbody>
         </table>
@@ -195,23 +193,23 @@ export function PositionsList({
       {/* Mobile Cards */}
       <div className="space-y-3 p-4 md:hidden">
         {filteredItems.map((item) => (
-          <PositionCard key={item.id} item={item} />
+          <PositionCard key={item.id} item={item} locale={locale} t={t} />
         ))}
       </div>
 
       {/* Empty state */}
       {filteredItems.length === 0 && (
-        <div className="px-6 py-10 text-center">
-          <p className="text-sm text-ink">Ничего не найдено.</p>
+        <div className="px-6 py-12 text-center">
+          <p className="text-base text-ink">{t.emptyTitle}</p>
           <button
             type="button"
             onClick={() => {
               setFilter('all');
               setQuery('');
             }}
-            className="mt-2.5 cursor-pointer border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:border-ink"
+            className="mt-3 inline-flex min-h-[44px] cursor-pointer items-center border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-ink"
           >
-            Сбросить фильтры
+            {t.resetFilters}
           </button>
         </div>
       )}
@@ -220,34 +218,34 @@ export function PositionsList({
       <div className="grid gap-5 border-t border-line bg-surface-subtle p-5 sm:p-6 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-7">
           {counts.pending > 0 ? (
-            <div className="border-l-[3px] border-pending pl-3.5 text-xs leading-relaxed text-ink-secondary sm:text-[13px]">
-              <p className="font-semibold text-ink">Итог предварительный — сумма изменится</p>
-              <p className="mt-0.5">
+            <div className="border-l-[3px] border-pending pl-4 text-sm leading-relaxed text-ink-secondary">
+              <p className="font-semibold text-ink">{t.preliminaryTitle}</p>
+              <p className="mt-1">
                 {counts.matched === 0
-                  ? 'Позиции ещё не оценены. Сумма появится после подбора товаров.'
+                  ? t.preliminaryZero
                   : pendingNames.length === 1
-                    ? `Не включена 1 позиция (${pendingNames[0]}, ожидает подбора). После оценки её стоимость добавится к итогу.`
+                    ? t.preliminaryOne(pendingNames[0])
                     : counts.hasDemoItems
-                      ? 'Позиция №10 показана как демо-пример без выдуманной цены. В исходных данных (order.json) в счёт включены только 9 позиций на 131 786,00 ₽.'
-                      : `Не включены ${counts.pending} ${pluralizePositions(counts.pending)}, ожидающие подбора.`}
+                      ? t.preliminaryDemo
+                      : t.preliminaryMany(counts.pending)}
               </p>
             </div>
           ) : (
-            <p className="text-xs text-ink-secondary sm:text-sm">
-              Все позиции оценены. Отдельное начисление НДС не предусмотрено.
-            </p>
+            <p className="text-base text-ink-secondary">{t.allAssessedNote}</p>
           )}
         </div>
 
         <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between lg:col-span-5 lg:flex-col lg:items-end">
           <div className="lg:text-right">
-            <p className="font-mono text-[10px] font-medium tracking-wider text-ink-muted uppercase">
+            <p className="font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
               {counts.matched > 0
-                ? `Оценённые позиции (${counts.matched} из ${counts.total})`
-                : 'Итог по заявке'}
+                ? t.footerAssessedLabel(counts.matched, counts.total)
+                : t.footerTotalLabel}
             </p>
-            <p className="mt-0.5 tabular-nums text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">
-              {counts.matched > 0 ? formatRubFromKopecks(assessedTotalKopecks) : 'уточняется'}
+            <p className="mt-0.5 tabular-nums text-2xl font-semibold tracking-tight text-ink sm:text-[30px]">
+              {counts.matched > 0
+                ? formatRubFromKopecks(assessedTotalKopecks)
+                : t.footerPendingValue}
             </p>
           </div>
 
@@ -255,10 +253,10 @@ export function PositionsList({
             <a
               href={invoice.url}
               download={invoice.filename}
-              className="no-print inline-flex items-center gap-2 border border-accent bg-accent px-4 py-2 text-xs font-semibold text-white transition hover:bg-accent-hover"
+              className="no-print inline-flex min-h-[44px] items-center gap-2 border border-accent bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover"
             >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Скачать счёт {invoice.number}</span>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>{t.downloadInvoiceBtn(invoice.number)}</span>
             </a>
           )}
         </div>

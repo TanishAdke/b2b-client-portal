@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityTimeline } from './components/ActivityTimeline';
 import { ApplicationDetails } from './components/ApplicationDetails';
+import { ApproveOfferDialog } from './components/ApproveOfferDialog';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { PdfPreviewModal } from './components/PdfPreviewModal';
@@ -10,6 +11,12 @@ import { StatusHero } from './components/StatusHero';
 import { SummaryKpis } from './components/SummaryKpis';
 import { TRAINING_APPLICATION } from './data/application';
 import { parseScenarioFromUrl, SCENARIOS } from './data/scenarios';
+import {
+  getInitialLocale,
+  localizeShippingSummary,
+  TRANSLATIONS,
+  type Locale,
+} from './i18n/translations';
 import type { ProcessingStatus } from './types/application';
 import {
   calculateAssessedTotalKopecks,
@@ -22,15 +29,29 @@ export default function App() {
   const [scenarioId, setScenarioId] = useState<ProcessingStatus>(() =>
     parseScenarioFromUrl(window.location.search)
   );
+  const [locale, setLocale] = useState<Locale>(() => getInitialLocale(window.location.search));
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [approveDialogOpen, setApproveDialogOpen] = useState(false);
   const [approvalNotice, setApprovalNotice] = useState(false);
+  const [undoneNotice, setUndoneNotice] = useState(false);
 
+  const t = TRANSLATIONS[locale];
   const scenario = SCENARIOS[scenarioId];
+
+  useEffect(() => {
+    document.documentElement.lang = t.htmlLang;
+    document.title = t.pageTitle;
+  }, [t]);
 
   useEffect(() => {
     const onPopState = () => {
       setScenarioId(parseScenarioFromUrl(window.location.search));
+      const langParam = new URLSearchParams(window.location.search).get('lang');
+      if (langParam === 'ru' || langParam === 'en') {
+        setLocale(langParam);
+      }
       setApprovalNotice(false);
+      setUndoneNotice(false);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -39,16 +60,40 @@ export default function App() {
   const handleScenarioChange = (next: ProcessingStatus) => {
     setScenarioId(next);
     setApprovalNotice(false);
+    setUndoneNotice(false);
     const url = new URL(window.location.href);
     url.searchParams.set('scenario', next);
     window.history.pushState({}, '', url.toString());
   };
 
-  const handleApproveOffer = () => {
+  const handleLocaleChange = (next: Locale) => {
+    setLocale(next);
+    try {
+      window.localStorage.setItem('portal_locale', next);
+    } catch {
+      // ignore storage errors
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', next);
+    window.history.replaceState({}, '', url.toString());
+  };
+
+  const handleConfirmApprove = () => {
+    setApproveDialogOpen(false);
     setScenarioId('confirmed');
     setApprovalNotice(true);
+    setUndoneNotice(false);
     const url = new URL(window.location.href);
     url.searchParams.set('scenario', 'confirmed');
+    window.history.pushState({}, '', url.toString());
+  };
+
+  const handleUndoApproval = () => {
+    setScenarioId('offer_ready');
+    setApprovalNotice(false);
+    setUndoneNotice(true);
+    const url = new URL(window.location.href);
+    url.searchParams.set('scenario', 'offer_ready');
     window.history.pushState({}, '', url.toString());
   };
 
@@ -68,8 +113,8 @@ export default function App() {
   const counts = useMemo(() => getItemCounts(scenario.items), [scenario.items]);
 
   const shippingSummary = useMemo(
-    () => getShippingSummaryLabel(scenario.items),
-    [scenario.items]
+    () => localizeShippingSummary(getShippingSummaryLabel(scenario.items), locale),
+    [scenario.items, locale]
   );
 
   return (
@@ -79,10 +124,11 @@ export default function App() {
         supplierName={TRAINING_APPLICATION.supplier.name}
         invoice={TRAINING_APPLICATION.invoice}
         invoiceAvailable={scenario.invoiceAvailable}
+        t={t.header}
         onOpenPreview={() => setPreviewOpen(true)}
       />
 
-      <ScenarioSwitcher activeScenario={scenarioId} onChange={handleScenarioChange} />
+      <ScenarioSwitcher activeScenario={scenarioId} t={t} onChange={handleScenarioChange} />
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-6 sm:space-y-6 sm:px-6 sm:py-8">
         <StatusHero
@@ -91,9 +137,12 @@ export default function App() {
           invoice={TRAINING_APPLICATION.invoice}
           assessedTotalFormatted={assessedTotalFormatted}
           pendingCount={counts.pending}
-          onApproveOffer={handleApproveOffer}
+          t={t}
+          onRequestApprove={() => setApproveDialogOpen(true)}
+          onUndoApproval={handleUndoApproval}
           onOpenPreview={() => setPreviewOpen(true)}
           approvalNotice={approvalNotice}
+          undoneNotice={undoneNotice}
         />
 
         <SummaryKpis
@@ -103,11 +152,14 @@ export default function App() {
           assessedTotalFormatted={assessedTotalFormatted}
           shippingSummary={shippingSummary}
           hasDemoItems={counts.hasDemoItems}
+          locale={locale}
+          t={t.kpis}
         />
 
         <ApplicationDetails
           application={TRAINING_APPLICATION}
-          updatedAt={scenario.updatedAt}
+          updatedAt={t.scenarios[scenarioId].updatedAt}
+          t={t.details}
         />
 
         <PositionsList
@@ -115,17 +167,36 @@ export default function App() {
           assessedTotalKopecks={assessedTotalKopecks}
           invoice={TRAINING_APPLICATION.invoice}
           invoiceAvailable={scenario.invoiceAvailable}
+          locale={locale}
+          t={t.positions}
         />
 
-        <ActivityTimeline events={scenario.timeline} />
+        <ActivityTimeline
+          heading={t.timeline.heading}
+          subLabel={t.timeline.subLabel}
+          events={t.timeline.events[scenarioId]}
+        />
       </main>
 
-      <Footer invoiceNumber={TRAINING_APPLICATION.invoice.number} />
+      <Footer
+        invoiceNumber={TRAINING_APPLICATION.invoice.number}
+        locale={locale}
+        t={t.footer}
+        onLocaleChange={handleLocaleChange}
+      />
 
       <PdfPreviewModal
         open={previewOpen}
         invoice={TRAINING_APPLICATION.invoice}
+        t={t.pdfModal}
         onClose={() => setPreviewOpen(false)}
+      />
+
+      <ApproveOfferDialog
+        open={approveDialogOpen}
+        t={t.approveDialog}
+        onCancel={() => setApproveDialogOpen(false)}
+        onConfirm={handleConfirmApprove}
       />
     </div>
   );

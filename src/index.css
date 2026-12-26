@@ -4,7 +4,7 @@
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Warm stone / archival paper editorial palette */
+  /* Warm stone / archival paper editorial palette — verified >= 4.5:1 text contrast */
   --color-canvas: #f5f4f0;
   --color-surface: #ffffff;
   --color-surface-subtle: #f9f8f5;
@@ -12,27 +12,28 @@
 
   --color-line: #d8d5cd;
   --color-line-subtle: #e5e2db;
-  --color-line-strong: #b8b3a8;
+  --color-line-strong: #a8a397;
 
+  /* High-contrast inks: #57554f achieves >= 6.2:1 even on #edebe6 */
   --color-ink: #171717;
-  --color-ink-secondary: #4a4945;
-  --color-ink-muted: #706e67;
+  --color-ink-secondary: #3f3e3a;
+  --color-ink-muted: #57554f;
 
   /* Single restrained accent: deep oxidized pine green */
-  --color-accent: #1f4e3d;
-  --color-accent-hover: #163a2d;
+  --color-accent: #1b4636;
+  --color-accent-hover: #143428;
   --color-accent-soft: #edf3f0;
-  --color-accent-border: #b6cabf;
+  --color-accent-border: #adc4b7;
 
-  /* Muted semantic states only where meaning requires it */
-  --color-pending: #8a5311;
+  /* Semantic state tones (>= 6.5:1 on their soft backgrounds) */
+  --color-pending: #7a460b;
   --color-pending-soft: #fbf5e8;
-  --color-pending-border: #dcc392;
+  --color-pending-border: #d9be89;
 
-  --color-action: #8c331a;
-  --color-action-hover: #702814;
+  --color-action: #822b14;
+  --color-action-hover: #67210f;
   --color-action-soft: #fbf0ec;
-  --color-action-border: #dfb7aa;
+  --color-action-border: #dab0a2;
 }
 
 @layer base {
@@ -40,6 +41,8 @@
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
@@ -50,6 +53,7 @@
     min-height: 100vh;
     background-color: var(--color-canvas);
     color: var(--color-ink);
+    overflow-wrap: break-word;
   }
 
   :focus-visible {
