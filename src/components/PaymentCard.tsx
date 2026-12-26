@@ -101,7 +101,7 @@ export function PaymentCard({
             <a
               href={invoice.url}
               download={invoice.filename}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 border border-accent bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[2px] border border-accent bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover active:translate-y-[0.5px]"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>{invoiceLabel}</span>

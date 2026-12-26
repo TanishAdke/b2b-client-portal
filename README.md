@@ -6,7 +6,7 @@
 
 ## Демо и прямые ссылки на сценарии
 
-- **Живое демо:** _добавьте HTTPS-ссылку после публикации на Vercel/Cloudflare Pages (например, `https://b2b-client-portal.vercel.app`)_
+- **Живое демо:** https://tanishadke.github.io/b2b-client-portal/
 - **Репозиторий:** https://github.com/TanishAdke/b2b-client-portal
 
 Активный сценарий и язык интерфейса синхронизируются с параметрами URL (`?scenario=...&lang=ru|en`), поэтому проверяющий может открывать нужное состояние напрямую:
@@ -67,6 +67,14 @@ npm run preview
 1. В Cloudflare Dashboard перейдите в **Workers & Pages → Create → Pages → Connect to Git**.
 2. Укажите Build Command `npm run build` и Build output directory `dist`.
 3. Сохраните и запустите деплой. Файл `public/materials/invoice-demo.pdf` автоматически копируется в `dist/materials/invoice-demo.pdf`.
+
+### Вариант 3 — GitHub Pages (активная публикация)
+
+В репозитории настроен workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): при каждом push в ветку `main` запускаются тесты (`npm test`), выполняется сборка с `GITHUB_PAGES=true` (`base: '/b2b-client-portal/'`) и публикуется папка `dist/`.
+
+1. В настройках репозитория **Settings → Pages → Build and deployment** выберите **Source: GitHub Actions**.
+2. Сделайте push в `main` (или запустите workflow вручную через **Actions → Deploy to GitHub Pages → Run workflow**).
+3. Сайт доступен без авторизации по адресу `https://tanishadke.github.io/b2b-client-portal/`.
 
 ## Выбранный стек и обоснование
 
@@ -163,8 +171,8 @@ flowchart LR
 │   │   ├── StatusHero.tsx        # Трек обработки, подтверждение и отмена согласования
 │   │   ├── ApproveOfferDialog.tsx# Нативный <dialog> подтверждения согласования
 │   │   ├── PaymentCard.tsx       # Независимый трек оплаты, срок действия цен, кнопки RU/EN PDF
-│   │   ├── SummaryKpis.tsx       # Асимметричная сводка (131 786 ₽, 9/10, ожидание, сроки)
-│   │   ├── ApplicationDetails.tsx# Реквизиты с копированием (сворачиваются на мобильном)
+│   │   ├── MobileInvoiceBar.tsx  # Фиксированная нижняя панель на мобильных со суммой и PDF
+│   │   ├── ApplicationDetails.tsx# Реквизиты (свёрнуты по умолчанию, раскрываются при печати)
 │   │   ├── PositionsList.tsx     # Поиск, фильтры (вкл. аналоги), сортировка, группировка, CSV
 │   │   ├── PositionItems.tsx     # Строка таблицы и мобильная карточка + mailto «Вопрос»
 │   │   ├── DocumentsSection.tsx  # Архив документов (RU PDF, EN PDF, CSV, закрывающие)

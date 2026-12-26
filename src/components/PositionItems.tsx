@@ -59,6 +59,7 @@ export function PositionRow({ application, item, locale, t }: PositionItemProps)
   const isPending = item.status === 'pending' && !item.isDemoPlaceholder;
   const isDemo = Boolean(item.isDemoPlaceholder);
   const mailtoHref = buildLineMailtoHref(application, item, locale);
+  const diffNote = t.diffNotes[item.id];
 
   return (
     <tr
@@ -121,6 +122,7 @@ export function PositionRow({ application, item, locale, t }: PositionItemProps)
                 {t.askLine}?
               </a>
             </div>
+            {diffNote && <p className="font-mono text-xs text-accent">{diffNote}</p>}
             {isDemo && <p className="text-xs leading-relaxed text-ink-muted">{t.demoNote}</p>}
           </div>
         )}
@@ -171,6 +173,7 @@ export function PositionCard({ application, item, locale, t }: PositionItemProps
   const isPending = item.status === 'pending' && !item.isDemoPlaceholder;
   const isDemo = Boolean(item.isDemoPlaceholder);
   const mailtoHref = buildLineMailtoHref(application, item, locale);
+  const diffNote = t.diffNotes[item.id];
   const hasTag =
     isDemo ||
     isPending ||
@@ -211,6 +214,7 @@ export function PositionCard({ application, item, locale, t }: PositionItemProps
           <p className="text-base leading-snug font-medium break-words text-ink">
             {item.supplierName}
           </p>
+          {diffNote && <p className="mt-1 font-mono text-xs text-accent">{diffNote}</p>}
           {isDemo && <p className="mt-1 text-xs leading-relaxed text-ink-muted">{t.demoNote}</p>}
         </>
       )}

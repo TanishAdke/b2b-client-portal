@@ -27,7 +27,7 @@ export const TRAINING_APPLICATION: ApplicationData = {
   invoice: {
     number: 'DEMO-853933',
     filename: 'invoice-demo.pdf',
-    url: '/materials/invoice-demo.pdf',
+    url: `${import.meta.env.BASE_URL}materials/invoice-demo.pdf`,
     isTraining: true,
     note: 'Учебный счёт. Не для реальных платежей.',
   },

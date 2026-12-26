@@ -52,10 +52,18 @@ export function StatusHero({
         {/* Left: Application Processing (Track A) */}
         <div className="p-6 sm:p-7 lg:col-span-8">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
-              {t.hero.orderLabel} {t.header.orderPrefix}
-              {application.number}
-            </span>
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
+                {t.hero.orderLabel} {t.header.orderPrefix}
+                {application.number}
+              </span>
+              <span className="text-line-strong" aria-hidden="true">
+                ·
+              </span>
+              <span className="font-mono text-xs font-medium text-pending">
+                {t.hero.trainingMark}
+              </span>
+            </div>
             <span className="font-mono text-xs text-ink-muted">
               {t.hero.updatedLabel} {scenarioText.updatedAt}
             </span>
@@ -242,7 +250,7 @@ export function StatusHero({
                   <button
                     type="button"
                     onClick={onRequestApprove}
-                    className="no-print inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 border border-action bg-action px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-action-hover"
+                    className="no-print inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[2px] border border-action bg-action px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-action-hover active:translate-y-[0.5px]"
                   >
                     <span>{scenarioText.actionButtonLabel}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />

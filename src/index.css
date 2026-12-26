@@ -4,8 +4,9 @@
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Warm stone / archival paper editorial palette — verified >= 4.5:1 text contrast */
+  /* Option A (Refined): Warm Stone + Deep Pine — verified >= 4.5:1 text contrast */
   --color-canvas: #f5f4f0;
+  --color-header: #faf9f6;
   --color-surface: #ffffff;
   --color-surface-subtle: #f9f8f5;
   --color-surface-muted: #edebe6;
@@ -21,7 +22,7 @@
 
   /* Single restrained accent: deep oxidized pine green */
   --color-accent: #1b4636;
-  --color-accent-hover: #143428;
+  --color-accent-hover: #123227;
   --color-accent-soft: #edf3f0;
   --color-accent-border: #adc4b7;
 
@@ -94,5 +95,9 @@ dialog::backdrop {
   }
   body {
     background: #ffffff;
+  }
+  header {
+    position: static !important;
+    background: #ffffff !important;
   }
 }

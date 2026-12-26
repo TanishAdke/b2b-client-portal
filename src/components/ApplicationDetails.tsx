@@ -98,11 +98,10 @@ export function ApplicationDetails({ application, updatedAt, t }: ApplicationDet
         />
       </button>
 
-      {open && (
-        <div
-          id="application-details-panel"
-          className="grid border-t border-line md:grid-cols-12"
-        >
+      <div
+        id="application-details-panel"
+        className={open ? 'grid border-t border-line md:grid-cols-12' : 'hidden border-t border-line print:grid md:grid-cols-12'}
+      >
           {/* Buyer / Payer */}
           <div className="p-5 sm:p-6 md:col-span-6 md:border-r md:border-line">
             <h2 className="font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
@@ -234,7 +233,6 @@ export function ApplicationDetails({ application, updatedAt, t }: ApplicationDet
             </dl>
           </div>
         </div>
-      )}
     </section>
   );
 }

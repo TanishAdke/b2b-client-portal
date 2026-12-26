@@ -128,7 +128,7 @@ export function PositionsList({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t.searchPlaceholder}
                 aria-label={t.searchAria}
-                className="min-h-[44px] w-full border border-line bg-surface-subtle py-2 pr-11 pl-9 text-sm text-ink placeholder:text-ink-muted focus:border-ink focus:bg-surface"
+                className="min-h-[44px] w-full rounded-[2px] border border-line bg-surface-subtle py-2 pr-11 pl-9 text-sm text-ink placeholder:text-ink-muted focus:border-ink focus:bg-surface"
               />
               {query && (
                 <button
@@ -148,7 +148,7 @@ export function PositionsList({
               aria-expanded={toolsOpen}
               aria-controls="positions-tools-drawer"
               className={[
-                'inline-flex min-h-[44px] cursor-pointer items-center gap-2 border px-3 py-2 text-sm font-medium transition',
+                'inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[2px] border px-3 py-2 text-sm font-medium transition active:translate-y-[0.5px]',
                 toolsOpen || hasCustomTools
                   ? 'border-ink bg-surface-subtle text-ink'
                   : 'border-line bg-surface text-ink-secondary hover:border-ink hover:text-ink',
@@ -308,7 +308,7 @@ export function PositionsList({
               <caption id="positions-table-caption" className="sr-only">
                 {t.tableCaption}
               </caption>
-              <thead>
+              <thead className="sticky top-0 z-10 bg-surface-subtle">
                 <tr className="border-b border-line bg-surface-subtle font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
                   <th scope="col" className="py-3 pr-2 pl-4">
                     {t.colNum}
@@ -525,7 +525,7 @@ export function PositionsList({
             <a
               href={invoice.url}
               download={invoice.filename}
-              className="no-print inline-flex min-h-[44px] items-center gap-2 border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:border-ink"
+              className="no-print inline-flex min-h-[44px] items-center gap-2 rounded-[2px] border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:border-ink active:translate-y-[0.5px]"
             >
               <Download className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
               <span>{t.downloadInvoiceBtn(invoice.number)}</span>

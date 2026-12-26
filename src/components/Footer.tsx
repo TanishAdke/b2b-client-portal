@@ -9,7 +9,7 @@ interface FooterProps {
 
 export function Footer({ invoiceNumber, locale, t, onLocaleChange }: FooterProps) {
   return (
-    <footer className="mt-10 border-t border-line bg-surface">
+    <footer className="mt-10 border-t border-line bg-surface pb-20 md:pb-0">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="space-y-1">
           <p className="text-sm leading-relaxed text-ink-secondary">

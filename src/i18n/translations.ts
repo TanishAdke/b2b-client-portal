@@ -70,6 +70,7 @@ export interface Translations {
   hero: {
     ariaLabel: string;
     orderLabel: string;
+    trainingMark: string;
     updatedLabel: string;
     actionHeading: string;
     nextHeading: string;
@@ -179,6 +180,7 @@ export interface Translations {
     demoBadge: string;
     demoNote: string;
     analogBadge: string;
+    diffNotes: Record<number, string>;
     normalizedBadge: string;
     exactBadge: string;
     pricePending: string;
@@ -246,6 +248,8 @@ export interface Translations {
     disclaimerAfter: string;
     prototypeLabel: string;
     languageLabel: string;
+    mobileBarPrelim: string;
+    mobileBarDownload: string;
   };
 }
 
@@ -423,6 +427,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     hero: {
       ariaLabel: 'Статус обработки заявки и оплаты',
       orderLabel: 'Заявка',
+      trainingMark: 'учебные данные',
       updatedLabel: 'обновлено',
       actionHeading: 'Требуется действие покупателя',
       nextHeading: 'Следующий шаг',
@@ -542,6 +547,10 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       demoNote:
         'Пример для демонстрации сценария «10 из 10». В исходных учебных данных (order.json) позиция №10 ожидает подбора и не входит в счёт.',
       analogBadge: 'аналог / марка',
+      diffNotes: {
+        1: 'отличие: НПВХ → ПВХ · Ду110 → DN110×3,2 · марка Sinikon',
+        2: 'отличие: НПВХ → ПВХ · Ду110 → DN110 · 2 м → 2000 мм',
+      },
       normalizedBadge: 'уточнено',
       exactBadge: 'совпадает',
       pricePending: 'уточняется',
@@ -754,6 +763,8 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       disclaimerAfter: 'не предназначен для реальной оплаты.',
       prototypeLabel: 'прототип · статические данные',
       languageLabel: 'Язык интерфейса',
+      mobileBarPrelim: 'предв.',
+      mobileBarDownload: 'Скачать PDF',
     },
   },
 
@@ -930,6 +941,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     hero: {
       ariaLabel: 'Order processing and payment status',
       orderLabel: 'Request',
+      trainingMark: 'training data',
       updatedLabel: 'updated',
       actionHeading: 'Buyer action required',
       nextHeading: 'Next step',
@@ -1051,6 +1063,10 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       demoNote:
         'Illustrative placeholder for the “10 of 10” view. In source order.json, line #10 is still awaiting sourcing and is excluded from the invoice.',
       analogBadge: 'analog / brand',
+      diffNotes: {
+        1: 'diff: uPVC → PVC · Du110 → DN110×3.2 · brand Sinikon',
+        2: 'diff: uPVC → PVC · Du110 → DN110 · 2 m → 2000 mm',
+      },
       normalizedBadge: 'clarified',
       exactBadge: 'exact match',
       pricePending: 'TBD',
@@ -1263,6 +1279,8 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       disclaimerAfter: 'is not intended for real payment.',
       prototypeLabel: 'prototype · static data',
       languageLabel: 'Interface language',
+      mobileBarPrelim: 'prelim.',
+      mobileBarDownload: 'Download PDF',
     },
   },
 };

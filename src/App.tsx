@@ -5,6 +5,7 @@ import { ApproveOfferDialog } from './components/ApproveOfferDialog';
 import { DocumentsSection } from './components/DocumentsSection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { MobileInvoiceBar } from './components/MobileInvoiceBar';
 import { PdfPreviewModal } from './components/PdfPreviewModal';
 import { PositionsList } from './components/PositionsList';
 import { ScenarioSwitcher } from './components/ScenarioSwitcher';
@@ -192,6 +193,15 @@ export default function App() {
         locale={locale}
         t={t.footer}
         onLocaleChange={handleLocaleChange}
+      />
+
+      <MobileInvoiceBar
+        invoice={TRAINING_APPLICATION.invoice}
+        invoiceAvailable={scenario.invoiceAvailable}
+        assessedTotalFormatted={assessedTotalFormatted}
+        pendingCount={counts.pending}
+        prelimLabel={t.footer.mobileBarPrelim}
+        downloadLabel={t.footer.mobileBarDownload}
       />
 
       <PdfPreviewModal
