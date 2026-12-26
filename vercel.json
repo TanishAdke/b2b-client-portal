@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/materials/(.*)",
+      "destination": "/materials/$1"
+    },
+    {
+      "source": "/((?!materials/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
