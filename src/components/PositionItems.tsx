@@ -1,12 +1,4 @@
-import {
-  AlertTriangle,
-  ArrowDown,
-  ArrowRight,
-  Clock,
-  FlaskConical,
-  Link2,
-  Truck,
-} from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import type { OrderItem } from '../types/application';
 import {
   classifyMatchRelation,
@@ -18,15 +10,14 @@ interface PositionItemProps {
   item: OrderItem;
 }
 
-function MatchBadge({ item }: PositionItemProps) {
+function MatchTag({ item }: PositionItemProps) {
   if (item.isDemoPlaceholder) {
     return (
       <span
-        className="inline-flex items-center gap-1 rounded-full border border-brand/25 bg-brand-soft px-2 py-0.5 text-[11px] font-medium text-brand"
+        className="inline-block border border-line-strong bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-secondary"
         title={item.demoNote}
       >
-        <FlaskConical className="h-3 w-3" aria-hidden="true" />
-        Демо-пример
+        демо-пример
       </span>
     );
   }
@@ -36,11 +27,10 @@ function MatchBadge({ item }: PositionItemProps) {
   if (info.relation === 'pending') {
     return (
       <span
-        className="inline-flex items-center gap-1 rounded-full border border-warning-border bg-warning-soft px-2 py-0.5 text-[11px] font-semibold text-warning"
+        className="inline-block border border-pending-border bg-pending-soft px-1.5 py-0.5 font-mono text-[10px] font-semibold text-pending"
         title={info.hint}
       >
-        <Clock className="h-3 w-3" aria-hidden="true" />
-        {info.label}
+        ожидает подбора
       </span>
     );
   }
@@ -48,22 +38,20 @@ function MatchBadge({ item }: PositionItemProps) {
   if (info.relation === 'analog') {
     return (
       <span
-        className="inline-flex items-center gap-1 rounded-full border border-brand/20 bg-brand-soft px-2 py-0.5 text-[11px] font-medium text-brand"
+        className="inline-block border border-accent-border bg-accent-soft px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent"
         title={info.hint}
       >
-        <Link2 className="h-3 w-3" aria-hidden="true" />
-        {info.label}
+        аналог / марка
       </span>
     );
   }
 
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-secondary"
+      className="inline-block border border-line bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] text-ink-muted"
       title={info.hint}
     >
-      <Link2 className="h-3 w-3" aria-hidden="true" />
-      {info.label}
+      уточнено
     </span>
   );
 }
@@ -75,100 +63,91 @@ export function PositionRow({ item }: PositionItemProps) {
   return (
     <tr
       className={[
-        'border-b border-line align-top transition-colors last:border-b-0',
+        'border-b border-line-subtle align-top transition-colors last:border-b-0',
         isPending
-          ? 'border-l-4 border-l-amber-500 bg-warning-soft/55'
+          ? 'border-l-[3px] border-l-pending bg-pending-soft'
           : isDemo
-            ? 'border-l-4 border-l-brand bg-brand-soft/35'
-            : 'hover:bg-surface-muted/70',
+            ? 'border-l-[3px] border-l-ink-muted bg-surface-subtle'
+            : 'hover:bg-surface-subtle',
       ].join(' ')}
     >
-      <td className="py-4 pr-2 pl-4 tabular-nums text-sm font-semibold text-ink-muted">
-        {item.id}
+      <td className="py-3.5 pr-2 pl-4 font-mono text-xs text-ink-muted">
+        {String(item.id).padStart(2, '0')}
       </td>
 
-      {/* Исходная позиция клиента */}
-      <td className="min-w-[210px] py-4 pr-3">
-        <p className="text-sm leading-snug font-medium text-ink">{item.clientName}</p>
-        <p className="mt-1 text-[11px] text-ink-muted">Из вашей заявки</p>
+      {/* Client request */}
+      <td className="min-w-[200px] py-3.5 pr-3">
+        <p className="text-[13px] leading-snug text-ink">{item.clientName}</p>
       </td>
 
-      {/* Стрелка связи */}
-      <td className="w-8 py-4 text-center" aria-hidden="true">
+      {/* Link arrow */}
+      <td className="w-7 py-3.5 text-center" aria-hidden="true">
         <ArrowRight
-          className={`mx-auto mt-0.5 h-4 w-4 ${
-            isPending ? 'text-amber-500' : isDemo ? 'text-brand' : 'text-ink-muted/70'
+          className={`mx-auto mt-0.5 h-3.5 w-3.5 ${
+            isPending ? 'text-pending' : 'text-line-strong'
           }`}
         />
       </td>
 
-      {/* Предложение поставщика */}
-      <td className="min-w-[240px] py-4 pr-4">
+      {/* Supplier offer */}
+      <td className="min-w-[250px] py-3.5 pr-4">
         {isPending ? (
-          <div className="space-y-1.5">
-            <MatchBadge item={item} />
-            <p className="text-xs leading-relaxed text-amber-900">
-              Менеджер подбирает подходящий товар у поставщиков. Это не бесплатная позиция и не
-              ошибка — цена и срок появятся после оценки.
+          <div className="space-y-1">
+            <MatchTag item={item} />
+            <p className="text-xs leading-relaxed text-ink-secondary">
+              Поставщик ещё не выбран. Это не бесплатная позиция и не ошибка — цена и срок появятся
+              после ответа.
             </p>
           </div>
         ) : (
           <div className="space-y-1.5">
-            <p className="text-sm leading-snug font-semibold text-ink">{item.supplierName}</p>
-            <div className="flex flex-wrap items-center gap-2">
+            <p className="text-[13px] leading-snug font-medium text-ink">{item.supplierName}</p>
+            <div className="flex flex-wrap items-center gap-1.5">
               {item.supplierSku && (
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-medium text-ink-secondary">
-                  Арт. {item.supplierSku}
-                </span>
+                <span className="font-mono text-[10px] text-ink-muted">{item.supplierSku}</span>
               )}
-              <MatchBadge item={item} />
+              <MatchTag item={item} />
             </div>
             {isDemo && item.demoNote && (
-              <p className="flex items-start gap-1 text-[11px] leading-snug text-brand">
-                <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-                <span>{item.demoNote}</span>
-              </p>
+              <p className="text-[11px] leading-snug text-ink-muted">{item.demoNote}</p>
             )}
           </div>
         )}
       </td>
 
-      {/* Количество */}
-      <td className="py-4 pr-4 text-right whitespace-nowrap tabular-nums text-sm font-medium text-ink">
+      {/* Quantity */}
+      <td className="py-3.5 pr-4 text-right whitespace-nowrap font-mono text-xs text-ink">
         {item.quantity} <span className="text-ink-muted">{item.unit}</span>
       </td>
 
-      {/* Цена за единицу */}
-      <td className="py-4 pr-4 text-right whitespace-nowrap tabular-nums text-sm">
+      {/* Unit price */}
+      <td className="py-3.5 pr-4 text-right whitespace-nowrap tabular-nums text-[13px]">
         {item.unitPriceKopecks !== null ? (
-          <span className="text-ink">{formatRubFromKopecks(item.unitPriceKopecks)}</span>
-        ) : (
-          <span className="inline-flex items-center rounded-md border border-warning-border bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">
-            Уточняется
+          <span className="text-ink-secondary">
+            {formatRubFromKopecks(item.unitPriceKopecks)}
           </span>
+        ) : (
+          <span className="font-mono text-[11px] text-pending">уточняется</span>
         )}
       </td>
 
-      {/* Сумма по позиции */}
-      <td className="py-4 pr-4 text-right whitespace-nowrap tabular-nums text-sm">
+      {/* Line total */}
+      <td className="py-3.5 pr-4 text-right whitespace-nowrap tabular-nums text-[13px]">
         {item.lineTotalKopecks !== null ? (
-          <span className="font-bold text-ink">{formatRubFromKopecks(item.lineTotalKopecks)}</span>
-        ) : (
-          <span className="inline-flex items-center rounded-md border border-warning-border bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">
-            Не оценено
+          <span className="font-semibold text-ink">
+            {formatRubFromKopecks(item.lineTotalKopecks)}
           </span>
+        ) : (
+          <span className="font-mono text-[11px] font-medium text-pending">не оценено</span>
         )}
       </td>
 
-      {/* Срок отгрузки */}
-      <td className="min-w-[140px] py-4 pr-4 text-xs leading-snug">
+      {/* Shipping ETA */}
+      <td className="min-w-[140px] py-3.5 pr-4 text-xs leading-snug">
         {item.shippingEta ? (
-          <span className="inline-flex items-start gap-1.5 text-ink-secondary">
-            <Truck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
-            <span>{formatShippingEta(item.shippingEta)}</span>
-          </span>
+          <span className="text-ink-secondary">{formatShippingEta(item.shippingEta)}</span>
         ) : (
-          <span className="text-warning">После подбора</span>
+          <span className="font-mono text-[11px] text-pending">после подбора</span>
         )}
       </td>
     </tr>
@@ -182,108 +161,86 @@ export function PositionCard({ item }: PositionItemProps) {
   return (
     <article
       className={[
-        'rounded-xl border p-4 transition-colors',
+        'border p-4',
         isPending
-          ? 'border-warning-border border-l-4 border-l-amber-500 bg-warning-soft/50'
+          ? 'border-pending-border border-l-[3px] border-l-pending bg-pending-soft'
           : isDemo
-            ? 'border-brand/30 border-l-4 border-l-brand bg-brand-soft/30'
+            ? 'border-line-strong border-l-[3px] border-l-ink-muted bg-surface-subtle'
             : 'border-line bg-surface',
       ].join(' ')}
     >
-      {/* Top row: number + badge */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="tabular-nums text-xs font-bold text-ink-muted">Позиция №{item.id}</span>
-        <MatchBadge item={item} />
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono text-xs font-medium text-ink-muted">
+          №{String(item.id).padStart(2, '0')}
+        </span>
+        <MatchTag item={item} />
       </div>
 
-      {/* Client request */}
-      <div className="mt-3 rounded-lg bg-surface-muted p-3">
-        <p className="text-[11px] font-medium tracking-wide text-ink-muted uppercase">
-          Ваш запрос
-        </p>
-        <p className="mt-1 text-sm leading-snug font-medium text-ink">{item.clientName}</p>
+      <div className="mt-2.5 space-y-1">
+        <p className="font-mono text-[10px] text-ink-muted uppercase">Ваша заявка</p>
+        <p className="text-sm leading-snug text-ink">{item.clientName}</p>
       </div>
 
-      <div className="my-1.5 flex justify-center" aria-hidden="true">
-        <ArrowDown
-          className={`h-4 w-4 ${isPending ? 'text-amber-500' : isDemo ? 'text-brand' : 'text-ink-muted'}`}
-        />
+      <div className="my-2 flex items-center gap-2 text-line-strong" aria-hidden="true">
+        <span className="h-px flex-1 bg-line-subtle" />
+        <ArrowDown className={`h-3.5 w-3.5 ${isPending ? 'text-pending' : 'text-ink-muted'}`} />
+        <span className="h-px flex-1 bg-line-subtle" />
       </div>
 
-      {/* Supplier offer */}
-      <div
-        className={[
-          'rounded-lg border p-3',
-          isPending
-            ? 'border-dashed border-warning-border bg-white/80'
-            : 'border-line bg-surface',
-        ].join(' ')}
-      >
-        <p className="text-[11px] font-medium tracking-wide text-ink-muted uppercase">
-          Товар поставщика
-        </p>
+      <div className="space-y-1">
+        <p className="font-mono text-[10px] text-ink-muted uppercase">Предложение поставщика</p>
         {isPending ? (
-          <p className="mt-1 text-xs leading-relaxed text-amber-900">
-            Ожидает подбора поставщика. Не является бесплатным товаром или ошибкой — цена и срок
-            появятся после оценки.
+          <p className="text-xs leading-relaxed text-ink-secondary">
+            Поставщик ещё не выбран. Не бесплатная позиция и не ошибка — цена и срок появятся после
+            ответа.
           </p>
         ) : (
           <>
-            <p className="mt-1 text-sm leading-snug font-semibold text-ink">{item.supplierName}</p>
+            <p className="text-sm leading-snug font-medium text-ink">{item.supplierName}</p>
             {item.supplierSku && (
-              <span className="mt-1.5 inline-block rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-medium text-ink-secondary">
-                Арт. {item.supplierSku}
-              </span>
+              <p className="font-mono text-[10px] text-ink-muted">{item.supplierSku}</p>
             )}
             {isDemo && item.demoNote && (
-              <p className="mt-2 text-[11px] leading-snug text-brand">{item.demoNote}</p>
+              <p className="text-[11px] leading-snug text-ink-muted">{item.demoNote}</p>
             )}
           </>
         )}
       </div>
 
-      {/* Metrics grid */}
-      <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-line pt-3 text-xs">
+      <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-line-subtle pt-3 text-xs">
         <div>
-          <dt className="text-ink-muted">Кол-во</dt>
-          <dd className="mt-0.5 tabular-nums font-semibold text-ink">
+          <dt className="font-mono text-[10px] text-ink-muted uppercase">Кол-во</dt>
+          <dd className="mt-0.5 font-mono font-medium text-ink">
             {item.quantity} {item.unit}
           </dd>
         </div>
         <div>
-          <dt className="text-ink-muted">Цена</dt>
-          <dd className="mt-0.5 tabular-nums font-medium text-ink">
+          <dt className="font-mono text-[10px] text-ink-muted uppercase">Цена</dt>
+          <dd className="mt-0.5 tabular-nums text-ink-secondary">
             {item.unitPriceKopecks !== null ? (
               formatRubFromKopecks(item.unitPriceKopecks, { hideZeroDecimals: true })
             ) : (
-              <span className="font-semibold text-warning">Уточн.</span>
+              <span className="font-mono text-[11px] text-pending">уточн.</span>
             )}
           </dd>
         </div>
         <div className="text-right">
-          <dt className="text-ink-muted">Сумма</dt>
-          <dd className="mt-0.5 tabular-nums font-bold text-ink">
+          <dt className="font-mono text-[10px] text-ink-muted uppercase">Сумма</dt>
+          <dd className="mt-0.5 tabular-nums font-semibold text-ink">
             {item.lineTotalKopecks !== null ? (
               formatRubFromKopecks(item.lineTotalKopecks, { hideZeroDecimals: true })
             ) : (
-              <span className="font-semibold text-warning">Нет цены</span>
+              <span className="font-mono text-[11px] text-pending">нет цены</span>
             )}
           </dd>
         </div>
       </dl>
 
-      {/* ETA */}
-      <div className="mt-2.5 flex items-center gap-1.5 text-xs text-ink-secondary">
-        <Truck
-          className={`h-3.5 w-3.5 shrink-0 ${isPending ? 'text-warning' : 'text-ink-muted'}`}
-          aria-hidden="true"
-        />
-        <span>
-          {item.shippingEta
-            ? `Отгрузка: ${formatShippingEta(item.shippingEta)}`
-            : 'Срок отгрузки уточняется после подбора'}
-        </span>
-      </div>
+      <p className="mt-2 text-[11px] text-ink-muted">
+        {item.shippingEta
+          ? `Отгрузка: ${formatShippingEta(item.shippingEta)}`
+          : 'Отгрузка: уточняется после подбора'}
+      </p>
     </article>
   );
 }
