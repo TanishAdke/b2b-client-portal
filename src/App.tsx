@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityTimeline } from './components/ActivityTimeline';
 import { ApplicationDetails } from './components/ApplicationDetails';
 import { ApproveOfferDialog } from './components/ApproveOfferDialog';
+import { DocumentsSection } from './components/DocumentsSection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { PdfPreviewModal } from './components/PdfPreviewModal';
@@ -31,6 +32,7 @@ export default function App() {
   );
   const [locale, setLocale] = useState<Locale>(() => getInitialLocale(window.location.search));
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewLang, setPreviewLang] = useState<Locale>(locale);
   const [approveDialogOpen, setApproveDialogOpen] = useState(false);
   const [approvalNotice, setApprovalNotice] = useState(false);
   const [undoneNotice, setUndoneNotice] = useState(false);
@@ -117,6 +119,11 @@ export default function App() {
     [scenario.items, locale]
   );
 
+  const openPreviewWithLang = (lang: Locale) => {
+    setPreviewLang(lang);
+    setPreviewOpen(true);
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <Header
@@ -125,7 +132,7 @@ export default function App() {
         invoice={TRAINING_APPLICATION.invoice}
         invoiceAvailable={scenario.invoiceAvailable}
         t={t.header}
-        onOpenPreview={() => setPreviewOpen(true)}
+        onOpenPreview={() => openPreviewWithLang(locale)}
       />
 
       <ScenarioSwitcher activeScenario={scenarioId} t={t} onChange={handleScenarioChange} />
@@ -139,7 +146,7 @@ export default function App() {
           t={t}
           onRequestApprove={() => setApproveDialogOpen(true)}
           onUndoApproval={handleUndoApproval}
-          onOpenPreview={() => setPreviewOpen(true)}
+          onOpenPreview={() => openPreviewWithLang(locale)}
           approvalNotice={approvalNotice}
           undoneNotice={undoneNotice}
         />
@@ -162,12 +169,22 @@ export default function App() {
         />
 
         <PositionsList
+          application={TRAINING_APPLICATION}
           items={scenario.items}
           assessedTotalKopecks={assessedTotalKopecks}
-          invoice={TRAINING_APPLICATION.invoice}
           invoiceAvailable={scenario.invoiceAvailable}
           locale={locale}
           t={t.positions}
+        />
+
+        <DocumentsSection
+          application={TRAINING_APPLICATION}
+          items={scenario.items}
+          scenarioId={scenarioId}
+          invoiceAvailable={scenario.invoiceAvailable}
+          locale={locale}
+          t={t.documents}
+          onPreviewLang={openPreviewWithLang}
         />
 
         <ActivityTimeline
@@ -186,7 +203,7 @@ export default function App() {
 
       <PdfPreviewModal
         open={previewOpen}
-        locale={locale}
+        initialLang={previewLang}
         application={TRAINING_APPLICATION}
         t={t.pdfModal}
         onClose={() => setPreviewOpen(false)}

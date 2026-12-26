@@ -21,6 +21,9 @@ export interface Translations {
     ariaSection: string;
     ariaTablist: string;
     sourceDataTitle: string;
+    copyLink: string;
+    copiedLink: string;
+    copyLinkError: string;
   };
   steps: Record<ProcessingStatus, { shortLabel: string; title: string; buyerDescription: string }>;
   stepState: {
@@ -39,6 +42,8 @@ export interface Translations {
     assessedLabel: string;
     totalLabel: string;
     preliminaryNote: (pending: number) => string;
+    priceLockLabel: string;
+    priceLockNote: string;
     openPreview: string;
     downloadEnPdf: string;
     generatingEnPdf: string;
@@ -131,6 +136,27 @@ export interface Translations {
     filterAll: string;
     filterMatched: string;
     filterPending: string;
+    filterAnalogs: string;
+    viewGroupAria: string;
+    viewList: string;
+    viewGrouped: string;
+    sortLabel: string;
+    sortDefault: string;
+    sortSumDesc: string;
+    sortSumAsc: string;
+    sortPriceDesc: string;
+    sortQtyDesc: string;
+    sortEtaAsc: string;
+    exportCsv: string;
+    copySummary: string;
+    copiedSummary: string;
+    copySummaryError: string;
+    askLine: string;
+    askLineAria: (id: number) => string;
+    batchSubtotal: string;
+    batchNotPriced: string;
+    partialQuoteLabel: (matched: number, pendingId: number) => string;
+    partialQuoteActive: (matched: number, totalStr: string, pendingName: string) => string;
     tableCaption: string;
     colNum: string;
     colClient: string;
@@ -193,6 +219,25 @@ export interface Translations {
     fallbackHint: string;
     enFallbackHint: string;
   };
+  documents: {
+    heading: string;
+    subLabel: string;
+    ruInvoiceTitle: string;
+    ruInvoiceMeta: string;
+    enInvoiceTitle: string;
+    enInvoiceMeta: string;
+    csvTitle: string;
+    csvMeta: (count: number) => string;
+    closingTitle: string;
+    closingMetaReady: string;
+    closingMetaPending: string;
+    preview: string;
+    download: string;
+    generateEn: string;
+    generatingEn: string;
+    unavailable: string;
+    enError: string;
+  };
   footer: {
     disclaimerBefore: string;
     disclaimerAfter: string;
@@ -221,6 +266,9 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       ariaSection: 'Переключатель состояний заявки для проверки',
       ariaTablist: 'Этапы обработки заявки',
       sourceDataTitle: 'Точные учебные данные (order.json)',
+      copyLink: 'Ссылка',
+      copiedLink: 'Скопировано',
+      copyLinkError: 'Не удалось скопировать ссылку',
     },
     steps: {
       received: {
@@ -288,6 +336,8 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       totalLabel: 'Сумма по счёту',
       preliminaryNote: (pending) =>
         `Предварительно — не включена ${pending === 1 ? '1 позиция' : `${pending} поз.`}`,
+      priceLockLabel: 'Срок действия цен',
+      priceLockNote: '3 раб. дня (до 24 дек · учебный срок)',
       openPreview: 'Открыть предпросмотр',
       downloadEnPdf: 'Создать PDF на английском',
       generatingEnPdf: 'Формируем EN PDF…',
@@ -441,6 +491,29 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       filterAll: 'Все',
       filterMatched: 'Подобраны',
       filterPending: 'Ожидают',
+      filterAnalogs: 'Аналоги',
+      viewGroupAria: 'Режим отображения списка',
+      viewList: 'Список',
+      viewGrouped: 'По отгрузке',
+      sortLabel: 'Сортировка',
+      sortDefault: 'По номеру',
+      sortSumDesc: 'Сумма: сначала крупные',
+      sortSumAsc: 'Сумма: сначала малые',
+      sortPriceDesc: 'Цена: по убыванию',
+      sortQtyDesc: 'Кол-во: по убыванию',
+      sortEtaAsc: 'Срок отгрузки: быстрее',
+      exportCsv: 'Экспорт CSV',
+      copySummary: 'Копировать сводку',
+      copiedSummary: 'Сводка скопирована',
+      copySummaryError: 'Не удалось скопировать сводку',
+      askLine: 'Вопрос',
+      askLineAria: (id) => `Задать вопрос менеджеру по позиции №${id}`,
+      batchSubtotal: 'Сумма партии:',
+      batchNotPriced: 'не оценено',
+      partialQuoteLabel: (matched, pendingId) =>
+        `Оформить только ${matched} готовых позиций (вынести №${pendingId} отдельно)`,
+      partialQuoteActive: (matched, totalStr, pendingName) =>
+        `Демо-выбор: в работу пойдут ${matched} готовых позиций на ${totalStr}. Позиция ${pendingName} будет вынесена в отдельный расчёт и счёт.`,
       tableCaption:
         'Сравнение исходных позиций заявки №853933 и предложений поставщика с ценами, суммами и сроками отгрузки.',
       colNum: '№',
@@ -651,6 +724,25 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       enFallbackHint:
         'Английская версия сохраняет исходные русские наименования под каждой строкой для связи с order.json. Нажмите «Скачать EN PDF», чтобы сохранить invoice-demo-en.pdf.',
     },
+    documents: {
+      heading: 'Документы по заявке',
+      subLabel: 'архив файлов',
+      ruInvoiceTitle: 'Учебный счёт (RU, оригинал)',
+      ruInvoiceMeta: 'invoice-demo.pdf · 78 КБ · вымышленные реквизиты',
+      enInvoiceTitle: 'Учебный счёт (EN, перевод)',
+      enInvoiceMeta: 'invoice-demo-en.pdf · формируется в браузере (с рус. наименованиями)',
+      csvTitle: 'Спецификация позиций (CSV / Excel)',
+      csvMeta: (count) => `positions-853933.csv · UTF-8 BOM · ${count} строк`,
+      closingTitle: 'Закрывающие документы (УПД / ТОРГ-12)',
+      closingMetaReady: 'В production-версии здесь появятся файлы из учётной системы / ЭДО',
+      closingMetaPending: 'Доступны после отгрузки и закрытия поставки',
+      preview: 'Просмотр',
+      download: 'Скачать',
+      generateEn: 'Создать EN PDF',
+      generatingEn: 'Формируем…',
+      unavailable: 'после отгрузки',
+      enError: 'Не удалось создать английский PDF — попробуйте ещё раз.',
+    },
     footer: {
       disclaimerBefore: 'Учебные реквизиты и цены. Счёт',
       disclaimerAfter: 'не предназначен для реальной оплаты.',
@@ -678,6 +770,9 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       ariaSection: 'Demo stage switcher',
       ariaTablist: 'Application processing stages',
       sourceDataTitle: 'Exact training dataset (order.json)',
+      copyLink: 'Copy link',
+      copiedLink: 'Copied',
+      copyLinkError: 'Could not copy link',
     },
     steps: {
       received: {
@@ -745,6 +840,8 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       totalLabel: 'Invoice amount',
       preliminaryNote: (pending) =>
         `Preliminary — excludes ${pending === 1 ? '1 pending item' : `${pending} pending items`}`,
+      priceLockLabel: 'Quote validity',
+      priceLockNote: '3 bus. days (until Dec 24 · demo term)',
       openPreview: 'Open preview',
       downloadEnPdf: 'Create English PDF invoice',
       generatingEnPdf: 'Generating EN PDF…',
@@ -900,6 +997,29 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       filterAll: 'All',
       filterMatched: 'Matched',
       filterPending: 'Pending',
+      filterAnalogs: 'Substitutions',
+      viewGroupAria: 'List layout mode',
+      viewList: 'List',
+      viewGrouped: 'By dispatch',
+      sortLabel: 'Sort',
+      sortDefault: 'By #',
+      sortSumDesc: 'Total: high to low',
+      sortSumAsc: 'Total: low to high',
+      sortPriceDesc: 'Unit price: high to low',
+      sortQtyDesc: 'Qty: high to low',
+      sortEtaAsc: 'Dispatch: earliest first',
+      exportCsv: 'Export CSV',
+      copySummary: 'Copy summary',
+      copiedSummary: 'Summary copied',
+      copySummaryError: 'Could not copy summary',
+      askLine: 'Ask',
+      askLineAria: (id) => `Ask manager about line #${id}`,
+      batchSubtotal: 'Batch subtotal:',
+      batchNotPriced: 'not priced',
+      partialQuoteLabel: (matched, pendingId) =>
+        `Proceed with ${matched} ready items only (split #${pendingId} separately)`,
+      partialQuoteActive: (matched, totalStr, pendingName) =>
+        `Demo choice: ${matched} ready items proceed at ${totalStr}. Line ${pendingName} moves to a separate quote and invoice.`,
       tableCaption:
         'Comparison of original request #853933 lines and supplier offers with prices, totals, and shipment lead times.',
       colNum: '#',
@@ -1109,6 +1229,25 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
         'Built-in preview of invoice-demo.pdf contents (no auto-download). Click “Download RU PDF” to save the original Russian file.',
       enFallbackHint:
         'English invoice keeps the original Russian names underneath each line to stay linked with order.json. Click “Download EN PDF” to save invoice-demo-en.pdf.',
+    },
+    documents: {
+      heading: 'Documents',
+      subLabel: 'file archive',
+      ruInvoiceTitle: 'Training invoice (RU, original)',
+      ruInvoiceMeta: 'invoice-demo.pdf · 78 KB · fictional details',
+      enInvoiceTitle: 'Training invoice (EN, translated)',
+      enInvoiceMeta: 'invoice-demo-en.pdf · generated in browser (keeps Russian names)',
+      csvTitle: 'Line item specification (CSV / Excel)',
+      csvMeta: (count) => `positions-853933.csv · UTF-8 BOM · ${count} rows`,
+      closingTitle: 'Closing documents (UPD / TORG-12)',
+      closingMetaReady: 'In production, files sync from ERP / EDI here',
+      closingMetaPending: 'Available after shipment and delivery sign-off',
+      preview: 'Preview',
+      download: 'Download',
+      generateEn: 'Create EN PDF',
+      generatingEn: 'Generating…',
+      unavailable: 'after dispatch',
+      enError: 'Could not generate English PDF — please try again.',
     },
     footer: {
       disclaimerBefore: 'Fictional training details and prices. Invoice',

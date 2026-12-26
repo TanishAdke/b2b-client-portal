@@ -1,9 +1,11 @@
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, MessageSquare } from 'lucide-react';
 import { localizeShippingEta, type Locale, type Translations } from '../i18n/translations';
-import type { OrderItem } from '../types/application';
+import type { ApplicationData, OrderItem } from '../types/application';
 import { classifyMatchRelation, formatRubFromKopecks } from '../utils/calculations';
+import { buildLineMailtoHref } from '../utils/exports';
 
 interface PositionItemProps {
+  application: ApplicationData;
   item: OrderItem;
   locale: Locale;
   t: Translations['positions'];
@@ -63,9 +65,10 @@ function MatchTag({ item, t }: { item: OrderItem; t: Translations['positions'] }
   );
 }
 
-export function PositionRow({ item, locale, t }: PositionItemProps) {
+export function PositionRow({ application, item, locale, t }: PositionItemProps) {
   const isPending = item.status === 'pending' && !item.isDemoPlaceholder;
   const isDemo = Boolean(item.isDemoPlaceholder);
+  const mailtoHref = buildLineMailtoHref(application, item, locale);
 
   return (
     <tr
@@ -98,7 +101,17 @@ export function PositionRow({ item, locale, t }: PositionItemProps) {
       <td className="min-w-[250px] py-4 pr-4">
         {isPending ? (
           <div className="space-y-1.5">
-            <MatchTag item={item} t={t} />
+            <div className="flex flex-wrap items-center gap-2">
+              <MatchTag item={item} t={t} />
+              <a
+                href={mailtoHref}
+                aria-label={t.askLineAria(item.id)}
+                className="no-print inline-flex items-center gap-1 font-mono text-xs text-accent underline-offset-2 hover:underline"
+              >
+                <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                {t.askLine}
+              </a>
+            </div>
             <p className="text-sm leading-relaxed text-ink-secondary">{t.pendingBody}</p>
           </div>
         ) : (
@@ -113,6 +126,14 @@ export function PositionRow({ item, locale, t }: PositionItemProps) {
                 </span>
               )}
               <MatchTag item={item} t={t} />
+              <a
+                href={mailtoHref}
+                aria-label={t.askLineAria(item.id)}
+                className="no-print inline-flex items-center gap-1 font-mono text-xs text-ink-muted underline-offset-2 hover:text-accent hover:underline"
+              >
+                <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                {t.askLine}
+              </a>
             </div>
             {isDemo && <p className="text-xs leading-relaxed text-ink-muted">{t.demoNote}</p>}
           </div>
@@ -160,9 +181,10 @@ export function PositionRow({ item, locale, t }: PositionItemProps) {
   );
 }
 
-export function PositionCard({ item, locale, t }: PositionItemProps) {
+export function PositionCard({ application, item, locale, t }: PositionItemProps) {
   const isPending = item.status === 'pending' && !item.isDemoPlaceholder;
   const isDemo = Boolean(item.isDemoPlaceholder);
+  const mailtoHref = buildLineMailtoHref(application, item, locale);
 
   return (
     <article
@@ -239,11 +261,21 @@ export function PositionCard({ item, locale, t }: PositionItemProps) {
         </div>
       </dl>
 
-      <p className="mt-2.5 text-xs text-ink-muted">
-        {item.shippingEta
-          ? `${t.cardEtaPrefix} ${localizeShippingEta(item.shippingEta, locale)}`
-          : t.cardEtaPending}
-      </p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle pt-2">
+        <p className="text-xs text-ink-muted">
+          {item.shippingEta
+            ? `${t.cardEtaPrefix} ${localizeShippingEta(item.shippingEta, locale)}`
+            : t.cardEtaPending}
+        </p>
+        <a
+          href={mailtoHref}
+          aria-label={t.askLineAria(item.id)}
+          className="no-print inline-flex min-h-[44px] items-center gap-1.5 border border-line bg-surface-subtle px-3 py-2 font-mono text-xs font-medium text-ink hover:border-ink"
+        >
+          <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{t.askLine}</span>
+        </a>
+      </div>
     </article>
   );
 }

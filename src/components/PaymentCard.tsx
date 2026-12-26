@@ -96,6 +96,12 @@ export function PaymentCard({
               {t.paymentCard.preliminaryNote(pendingCount)}
             </p>
           )}
+          {invoiceAvailable && paymentStatus !== 'paid' && (
+            <p className="mt-2.5 border-t border-line-subtle pt-2.5 font-mono text-xs text-ink-muted">
+              <span className="text-ink-secondary">{t.paymentCard.priceLockLabel}:</span>{' '}
+              {t.paymentCard.priceLockNote}
+            </p>
+          )}
         </div>
       </div>
 

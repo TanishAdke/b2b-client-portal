@@ -12,7 +12,7 @@ import { downloadEnglishInvoicePdf } from '../utils/englishInvoicePdf';
 
 interface PdfPreviewModalProps {
   open: boolean;
-  locale: Locale;
+  initialLang: Locale;
   application: ApplicationData;
   t: Translations['pdfModal'];
   onClose: () => void;
@@ -20,13 +20,13 @@ interface PdfPreviewModalProps {
 
 export function PdfPreviewModal({
   open,
-  locale,
+  initialLang,
   application,
   t,
   onClose,
 }: PdfPreviewModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [docLang, setDocLang] = useState<Locale>(locale);
+  const [docLang, setDocLang] = useState<Locale>(initialLang);
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState(false);
 
@@ -35,13 +35,13 @@ export function PdfPreviewModal({
     if (!dialog) return;
 
     if (open && !dialog.open) {
-      setDocLang(locale);
+      setDocLang(initialLang);
       setGenError(false);
       dialog.showModal();
     } else if (!open && dialog.open) {
       dialog.close();
     }
-  }, [open, locale]);
+  }, [open, initialLang]);
 
   const handleBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
     const dialog = dialogRef.current;
